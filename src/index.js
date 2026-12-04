@@ -82,6 +82,33 @@ footer{text-align:center;padding:24px 12px;color:var(--muted);font-size:12px}
  <div class="logo">Quick<span>Max</span></div>
  <div class="header-note">Ghana's everyday digital services</div>
 </header>
+
+<section id="accountSection" style="max-width:520px;margin:25px auto;padding:22px;background:#fff;border-radius:14px;box-shadow:0 4px 18px #0001;color:#222;">
+  <h2 style="text-align:center;color:#087b43;">QuickMax Account</h2>
+  <p style="text-align:center;">Create an account or sign in to continue.</p>
+
+  <label>Account type</label>
+  <select id="accountType" style="width:100%;padding:12px;margin:8px 0 16px;">
+    <option value="customer">Customer</option>
+    <option value="reseller">Reseller</option>
+  </select>
+
+  <label>Full name</label>
+  <input id="accountName" type="text" placeholder="Enter your full name" style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+  <label>Email address</label>
+  <input id="accountEmail" type="email" placeholder="Enter your email" style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+  <label>Password</label>
+  <input id="accountPassword" type="password" placeholder="Create a password" style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+  <button id="registerBtn" type="button" style="width:100%;padding:14px;background:#087b43;color:white;border:0;border-radius:8px;margin-bottom:10px;">Create Account</button>
+
+  <button id="loginBtn" type="button" style="width:100%;padding:14px;background:#e5a900;color:#222;border:0;border-radius:8px;">Sign In</button>
+
+  <p id="accountMessage" style="text-align:center;margin-top:15px;"></p>
+</section>
+
 <div class="flag"></div>
 <main>
  <section class="welcome">

@@ -339,6 +339,60 @@ function showResellerSection(section, button) {
     QUICKMAX_SUPABASE_URL,
     QUICKMAX_SUPABASE_KEY
   );
+
+document.getElementById("registerBtn").addEventListener("click", async () => {
+  const name = document.getElementById("accountName").value.trim();
+  const email = document.getElementById("accountEmail").value.trim();
+  const password = document.getElementById("accountPassword").value;
+  const type = document.getElementById("accountType").value;
+  const message = document.getElementById("accountMessage");
+
+  if (!name || !email || password.length < 6) {
+    message.textContent = "Enter your name, email and a password of at least 6 characters.";
+    return;
+  }
+
+  message.textContent = "Creating your account...";
+
+  const { error } = await window.quickmaxSupabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: "https://quickmax-platform.pages.dev",
+      data: {
+        full_name: name,
+        requested_role: type
+      }
+    }
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Registration submitted! Check your email for confirmation.";
+});
+
+document.getElementById("loginBtn").addEventListener("click", async () => {
+  const email = document.getElementById("accountEmail").value.trim();
+  const password = document.getElementById("accountPassword").value;
+  const message = document.getElementById("accountMessage");
+
+  if (!email || !password) {
+    message.textContent = "Enter your email and password.";
+    return;
+  }
+
+  message.textContent = "Signing in...";
+
+  const { error } = await window.quickmaxSupabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : "Login successful! Welcome to QuickMax.";
+});
+
 </script>
 
 </body>

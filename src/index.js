@@ -302,6 +302,18 @@ function showResellerSection(section, button) {
  button.classList.add("active");
 }
 </script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const QUICKMAX_SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+  const QUICKMAX_SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+  window.quickmaxSupabase = window.supabase.createClient(
+    QUICKMAX_SUPABASE_URL,
+    QUICKMAX_SUPABASE_KEY
+  );
+</script>
+
 </body>
 </html>`;
 

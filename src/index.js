@@ -92,6 +92,80 @@ export default {
       return new Response(page("Reseller application", body, "apply"), { headers: { "content-type": "text/html;charset=UTF-8" } });
     }
 
+if (path === "/buy-airtime") {
+  const body = `${header}
+  <section class="section">
+    <div class="wrap" style="max-width:650px">
+      <div class="section-head">
+        <div class="kicker">QUICKMAX SERVICES</div>
+        <h2>Buy Airtime</h2>
+        <p>Recharge any phone number quickly and securely.</p>
+      </div>
+      <div class="panel">
+        <div class="field">
+          <label>Select Network</label>
+          <select id="airtime-network">
+            <option value="MTN">MTN</option>
+            <option value="Telecel">Telecel</option>
+            <option value="AT Money">AT</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Recipient Phone Number</label>
+          <input id="airtime-phone" type="tel" placeholder="Enter recipient number">
+        </div>
+        <div class="field">
+          <label>Amount (GHS)</label>
+          <input id="airtime-amount" type="number" min="1" placeholder="Enter amount">
+        </div>
+        <p class="panel-sub">Check the recipient number carefully before payment.</p>
+        <button class="btn btn-blue full" type="button" disabled>Continue — Coming Soon</button>
+      </div>
+    </div>
+  </section>`;
+  return new Response(page("Buy Airtime", body, "buy"), {
+    headers: { "content-type": "text/html;charset=UTF-8" }
+  });
+}
+
+if (path === "/buy-data") {
+  const body = `${header}
+  <section class="section">
+    <div class="wrap" style="max-width:650px">
+      <div class="section-head">
+        <div class="kicker">QUICKMAX SERVICES</div>
+        <h2>Buy Data</h2>
+        <p>Choose your network and enter the number receiving the data.</p>
+      </div>
+      <div class="panel">
+        <div class="field">
+          <label>Select Network</label>
+          <select id="data-network">
+            <option value="MTN">MTN</option>
+            <option value="Telecel">Telecel</option>
+            <option value="AT">AT</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Recipient Phone Number</label>
+          <input id="data-phone" type="tel" placeholder="Enter recipient number">
+        </div>
+        <div class="field">
+          <label>Select Bundle</label>
+          <select id="data-bundle">
+            <option value="1GB">1GB — GH₵6.00</option>
+          </select>
+        </div>
+        <p class="panel-sub">Confirm the recipient number before proceeding.</p>
+        <button class="btn btn-blue full" type="button" disabled>Continue — Coming Soon</button>
+      </div>
+    </div>
+  </section>`;
+  return new Response(page("Buy Data", body, "buy"), {
+    headers: { "content-type": "text/html;charset=UTF-8" }
+  });
+}
+
     return new Response(page("Page not found", `${header}<section class="section"><div class="wrap" style="text-align:center"><h1 style="font:800 38px Manrope">Page not found</h1><p style="color:var(--muted)">The page you requested could not be found.</p><a class="btn btn-blue" href="/">Return to QuickMax</a></div></section>`), { status: 404, headers: { "content-type": "text/html;charset=UTF-8" } });
   }
 };

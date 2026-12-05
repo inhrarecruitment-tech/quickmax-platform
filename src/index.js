@@ -359,7 +359,7 @@ document.getElementById("registerBtn").addEventListener("click", async () => {
     email,
     password,
     options: {
-      emailRedirectTo: "https://quickmax-platform.pages.dev",
+      emailRedirectTo: "https://quickmax-platform.Inhra-recruitment.workers.dev",
       data: {
         full_name: name,
         requested_role: type

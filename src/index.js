@@ -310,6 +310,74 @@ $("confirmRecipient").onclick=()=>{const network=$("network").value;const number
 $("logoutBtn").onclick=async()=>{try{if(session?.access_token)await fetch(SUPABASE_URL+"/auth/v1/logout",{method:"POST",headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}})}catch(e){}clearSession()};
 async function init(){if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});const raw=localStorage.getItem("qm_session");if(!raw){showAuth();return}try{session=JSON.parse(raw);if(!session.access_token)throw new Error("No token");const r=await fetch(SUPABASE_URL+"/auth/v1/user",{headers:{"apikey":SUPABASE_KEY,"Authorization":"Bearer "+session.access_token}});if(!r.ok)throw new Error("Expired");currentUser=await r.json();await afterLogin()}catch(e){clearSession()}}
 init();
+
+// QUICKMAX PERMANENT APP INSTALL BUTTON
+(() => {
+  let installPrompt = null;
+
+  const style = document.createElement("style");
+  style.textContent = `
+    #quickmaxInstall {
+      position: fixed;
+      bottom: 88px;
+      right: 16px;
+      z-index: 9999;
+      border: 1px solid #ffe5a0;
+      border-radius: 30px;
+      padding: 13px 19px;
+      background: linear-gradient(110deg,#ffe5a0,#d39a37);
+      color: #071321;
+      font-weight: 900;
+      font-size: 12px;
+      letter-spacing: .5px;
+      box-shadow: 0 8px 28px #0008;
+      cursor: pointer;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const button = document.createElement("button");
+  button.id = "quickmaxInstall";
+  button.textContent = "⬇ INSTALL QUICKMAX APP";
+  button.type = "button";
+  document.body.appendChild(button);
+
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+  });
+
+  button.addEventListener("click", async () => {
+    if (window.matchMedia("(display-mode: standalone)").matches) {
+      alert("QuickMax is already installed on your device.");
+      return;
+    }
+
+    if (installPrompt) {
+      installPrompt.prompt();
+      const result = await installPrompt.userChoice;
+
+      if (result.outcome === "accepted") {
+        button.textContent = "QUICKMAX INSTALLING...";
+      }
+
+      installPrompt = null;
+    } else {
+      alert(
+        "To install QuickMax:\n\n" +
+        "1. Open this website in Google Chrome.\n" +
+        "2. Tap the three dots at the top right.\n" +
+        "3. Select Install app or Add to Home screen.\n" +
+        "4. Confirm installation."
+      );
+    }
+  });
+
+  window.addEventListener("appinstalled", () => {
+    button.textContent = "✓ QUICKMAX APP INSTALLED";
+  });
+})();
+
 </script>
 </body></html>`;
 }

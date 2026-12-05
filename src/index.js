@@ -1,4 +1,3 @@
-
 export default {
   async fetch(request, env, ctx) {
     const html = `<!DOCTYPE html>
@@ -404,6 +403,293 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
         "content-type": "text/html;charset=UTF-8",
         "cache-control": "no-store"
       }
+    });
+  }
+};
+    const header = `
+      <header class="topbar">
+        <a class="brand" href="/">Quick<span>Max</span></a>
+        <nav class="nav">
+          <a href="/">Home</a>
+          <a href="/login">Sign in</a>
+          <a class="btn" href="/register">Create account</a>
+        </nav>
+      </header>
+    `;
+
+    const page = (content, title = "QuickMax") => `<!DOCTYPE html>
+      <html lang="en">
+      <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#101b35">
+        <title>${title}</title>
+        <style>${styles}</style>
+      </head>
+      <body>${header}${content}
+        <footer class="footer">© 2026 QuickMax. Simple, reliable digital services.</footer>
+      </body>
+      </html>`;
+
+    const registerPage = page(`
+      <main class="auth-wrap">
+        <section class="auth-card">
+          <div class="brand" style="color:#101b35">Quick<span>Max</span></div>
+          <h1>Create your account</h1>
+          <p class="muted">Join QuickMax to access data and airtime services.</p>
+
+          <form id="registerForm">
+            <label for="fullName">Full name</label>
+            <input id="fullName" type="text" placeholder="Enter your full name" required>
+
+            <label for="accountType">Account type</label>
+            <select id="accountType" required>
+              <option value="customer">Customer</option>
+              <option value="reseller">Reseller</option>
+            </select>
+
+            <label for="registerEmail">Email address</label>
+            <input id="registerEmail" type="email" placeholder="you@example.com" required>
+
+            <label for="registerPassword">Password</label>
+            <div class="password-row">
+              <input id="registerPassword" type="password" placeholder="Create a password" minlength="6" required>
+              <button class="show-btn" type="button" onclick="togglePassword('registerPassword',this)">Show</button>
+            </div>
+
+            <button class="btn full" type="submit" id="registerButton">Create account</button>
+            <div class="message" id="registerMessage" role="status"></div>
+          </form>
+
+          <p class="muted" style="text-align:center;margin-top:22px">
+            Already have an account? <a href="/login" style="color:#2563eb;font-weight:700">Sign in</a>
+          </p>
+          <p class="muted" style="text-align:center"><a href="/">← Back to homepage</a></p>
+        </section>
+      </main>
+    `, "Create Account | QuickMax");
+
+    const loginPage = page(`
+      <main class="auth-wrap">
+        <section class="auth-card">
+          <div class="brand" style="color:#101b35">Quick<span>Max</span></div>
+          <h1>Welcome back</h1>
+          <p class="muted">Sign in to continue to your QuickMax account.</p>
+
+          <form id="loginForm">
+            <label for="loginEmail">Email address</label>
+            <input id="loginEmail" type="email" placeholder="you@example.com" required>
+
+            <label for="loginPassword">Password</label>
+            <div class="password-row">
+              <input id="loginPassword" type="password" placeholder="Your password" required>
+              <button class="show-btn" type="button" onclick="togglePassword('loginPassword',this)">Show</button>
+            </div>
+
+            <button class="btn full" type="submit" id="loginButton">Sign in</button>
+            <div class="message" id="loginMessage" role="status"></div>
+          </form>
+
+          <p class="muted" style="text-align:center;margin-top:22px">
+            New to QuickMax? <a href="/register" style="color:#2563eb;font-weight:700">Create an account</a>
+          </p>
+          <p class="muted" style="text-align:center"><a href="/">← Back to homepage</a></p>
+        </section>
+      </main>
+    `, "Sign In | QuickMax");
+    const authScript = `
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+      <script>
+        const supabaseClient = window.supabase.createClient(
+          "${SUPABASE_URL}",
+          "${SUPABASE_KEY}"
+        );
+
+        function togglePassword(id, button) {
+          const field = document.getElementById(id);
+          field.type = field.type === "password" ? "text" : "password";
+          button.textContent = field.type === "password" ? "Show" : "Hide";
+        }
+
+        const registerForm = document.getElementById("registerForm");
+
+        if (registerForm) {
+          registerForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const button = document.getElementById("registerButton");
+            const message = document.getElementById("registerMessage");
+
+            button.disabled = true;
+            button.textContent = "Creating account...";
+            message.textContent = "";
+
+            try {
+              const name = document.getElementById("fullName").value.trim();
+              const email = document.getElementById("registerEmail").value.trim();
+              const password = document.getElementById("registerPassword").value;
+              const role = document.getElementById("accountType").value;
+
+              const { data, error } = await supabaseClient.auth.signUp({
+                email,
+                password,
+                options: {
+                  data: {
+                    full_name: name,
+                    requested_role: role
+                  }
+                }
+              });
+
+              if (error) throw error;
+
+              message.style.color = "#15803d";
+              message.textContent = data.session
+                ? "Your account was created successfully. You can now sign in."
+                : "Account created. Please sign in if your account is ready.";
+
+              registerForm.reset();
+            } catch (error) {
+              message.style.color = "#dc2626";
+              message.textContent = error.message || "Could not create your account.";
+            } finally {
+              button.disabled = false;
+              button.textContent = "Create account";
+            }
+          });
+        }
+
+        const loginForm = document.getElementById("loginForm");
+
+        if (loginForm) {
+          loginForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const button = document.getElementById("loginButton");
+            const message = document.getElementById("loginMessage");
+
+            button.disabled = true;
+            button.textContent = "Signing in...";
+            message.textContent = "";
+
+            try {
+              const email = document.getElementById("loginEmail").value.trim();
+              const password = document.getElementById("loginPassword").value;
+
+              const { error } = await supabaseClient.auth.signInWithPassword({
+                email,
+                password
+              });
+
+              if (error) throw error;
+
+              message.style.color = "#15803d";
+              message.textContent = "Login successful! Welcome to QuickMax.";
+
+              setTimeout(() => {
+                window.location.href = "/";
+              }, 1200);
+            } catch (error) {
+              message.style.color = "#dc2626";
+              message.textContent = error.message || "Sign in failed.";
+            } finally {
+              button.disabled = false;
+              button.textContent = "Sign in";
+            }
+          });
+        }
+      </script>
+    `;
+
+    if (path === "/register") ;
+      return new Response(registerPage.replace("</body>", authScript + "</body>"), {
+        headers: { "Content-Type": "text/html;charset=UTF-8" }
+      });
+    }
+
+    if (path === "/login") {
+      return new Response(loginPage.replace("</body>", authScript + "</body>"), {
+        headers: { "Content-Type": "text/html;charset=UTF-8" }
+      });
+    }
+    const homePage = page(`
+      <main>
+        <section class="hero">
+          <div class="container">
+            <div class="eyebrow">Digital services, made simple</div>
+            <h1>Your connection.<br>Our priority.</h1>
+            <p>Buy mobile data and airtime with a simple, convenient experience. QuickMax brings your essential digital services together in one place.</p>
+            <div class="hero-actions">
+              <a class="btn" href="/register">Get started</a>
+              <a class="btn btn-light" href="/login">Sign in</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container">
+            <div class="eyebrow">Our services</div>
+            <h2>Everything you need, in one place</h2>
+            <p class="muted">Choose a service to get started. An account is required when you are ready to purchase.</p>
+
+            <div class="cards">
+              <article class="card">
+                <div class="symbol">▤</div>
+                <h3>Mobile data</h3>
+                <p class="muted">Explore data bundle options for your network.</p>
+                <a class="btn" href="/login">Buy data</a>
+              </article>
+              <article class="card">
+                <div class="symbol">↗</div>
+                <h3>Airtime</h3>
+                <p class="muted">Access airtime services for supported networks.</p>
+                <a class="btn" href="/login">Buy airtime</a>
+              </article>
+              <article class="card">
+                <div class="symbol">◎</div>
+                <h3>Reseller business</h3>
+                <p class="muted">Explore opportunities to grow with QuickMax.</p>
+                <a class="btn btn-outline" href="/register">Join as reseller</a>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <section class="section" style="background:white">
+          <div class="container">
+            <div class="eyebrow">Supported networks</div>
+            <h2>Networks in Ghana</h2>
+            <p class="muted">QuickMax is designed for Ghanaian mobile services.</p>
+            <div class="cards">
+              <div class="card"><h3>MTN Ghana</h3><p class="network">MTN</p></div>
+              <div class="card"><h3>Telecel Ghana</h3><p class="network">Telecel</p></div>
+              <div class="card"><h3>AT Ghana</h3><p class="network">AT</p></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="container" style="text-align:center">
+            <h2>Ready to get started?</h2>
+            <p class="muted">Create your account or sign in to continue.</p>
+            <div class="hero-actions" style="justify-content:center">
+              <a class="btn" href="/register">Create account</a>
+              <a class="btn btn-outline" href="/login">Sign in</a>
+            </div>
+          </div>
+        </section>
+      </main>
+    `, "QuickMax | Digital Services");
+
+    if (path !== "/") {
+      return new Response("Page not found", {
+        status: 404,
+        headers: { "Content-Type": "text/plain;charset=UTF-8" }
+      });
+    }
+
+    return new Response(homePage, {
+      headers: { "Content-Type": "text/html;charset=UTF-8" }
     });
   }
 };

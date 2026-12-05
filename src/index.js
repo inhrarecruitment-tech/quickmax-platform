@@ -1,647 +1,80 @@
-
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, "") || "/";
-
     const SUPABASE_URL = "https://grhmrrewetlfreidkxen.supabase.co";
     const SUPABASE_KEY = "sb_publishable_hVZteFWqf4NgGKhadXGbhQ_h3N6QwhT";
 
-    // QUICKMAX APP ICON
-    const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-      <rect width="512" height="512" rx="100" fill="#101b35"/>
-      <rect x="45" y="45" width="422" height="422" rx="85" fill="#2563eb"/>
-      <text x="256" y="350" font-size="330" font-family="Arial" font-weight="bold" text-anchor="middle" fill="white">Q</text>
-    </svg>`;
-
-    // APPLE HOME SCREEN ICON
-    const appleIcon = "iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADfElEQVR42u3aP0iUcRjA8XvfO/9llleYgfRnlnCzpQhsEoWGaKs5";
-
-    if (path === "/icon.svg") {
-      return new Response(icon, {
-        headers: { "Content-Type": "image/svg+xml", "Cache-Control": "public, max-age=86400" }
-      });
-    }
-
-    if (path === "/apple-touch-icon.png") {
-      const binary = Uint8Array.from(atob(appleIcon), c => c.charCodeAt(0));
-      return new Response(binary, {
-        headers: { "Content-Type": "image/png", "Cache-Control": "public, max-age=86400" }
-      });
-    }
-
-    // INSTALLATION MANIFEST
-    if (path === "/manifest.webmanifest") {
-      return new Response(JSON.stringify({
-        id: "/",
-        name: "QuickMax",
-        short_name: "QuickMax",
-        description: "QuickMax digital services",
-        start_url: "/?source=app",
-        scope: "/",
-        display: "standalone",
-        background_color: "#f5f7fb",
-        theme_color: "#101b35",
-        orientation: "portrait",
-        icons: [
-          { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }
-        ]
-      }), {
-        headers: {
-          "Content-Type": "application/manifest+json",
-          "Cache-Control": "no-cache"
-        }
-      });
-    }
-
-    // SERVICE WORKER
-    if (path === "/sw.js") {
-      const workerCode = `
-        const CACHE_NAME = "quickmax-v1";
-
-        self.addEventListener("install", event => {
-          self.skipWaiting();
-        });
-
-        self.addEventListener("activate", event => {
-          event.waitUntil(
-            caches.keys().then(keys =>
-              Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))
-            )
-          );
-          self.clients.claim();
-        });
-
-        self.addEventListener("fetch", event => {
-          if (event.request.method !== "GET") return;
-          const requestUrl = new URL(event.request.url);
-          if (requestUrl.origin !== self.location.origin) return;
-
-          if (event.request.mode === "navigate") {
-            event.respondWith(
-              fetch(event.request).catch(() =>
-                caches.match("/")
-              )
-            );
-          }
-        });
-      `;
-
-      return new Response(workerCode, {
-        headers: {
-          "Content-Type": "application/javascript;charset=UTF-8",
-          "Cache-Control": "no-cache"
-        }
-      });
-    }
-
     const styles = `
-      * { box-sizing: border-box; }
-      body { margin:0; font-family:Arial,sans-serif; background:#f5f7fb; color:#14213d; }
-      a { text-decoration:none; color:inherit; }
-      .topbar { background:#101b35; color:white; padding:18px 6%; display:flex; justify-content:space-between; align-items:center; gap:15px; }
-      .brand { font-size:25px; font-weight:800; }
-      .brand span { color:#60a5fa; }
-      .nav { display:flex; gap:18px; align-items:center; flex-wrap:wrap; }
-      .nav a { color:white; font-size:14px; }
-      .btn { display:inline-block; background:#2563eb; color:white!important; border:0; border-radius:9px; padding:13px 19px; font-weight:bold; cursor:pointer; }
-      .btn:hover { background:#1d4ed8; }
-      .btn-light { background:white; color:#1d4ed8!important; }
-      .btn:disabled { opacity:.6; cursor:not-allowed; }
-      .container { width:90%; max-width:1100px; margin:auto; }
-      .hero { background:linear-gradient(120deg,#101b35,#1e40af); color:white; padding:80px 0; }
-      .hero h1 { font-size:clamp(36px,6vw,58px); line-height:1.1; max-width:700px; margin:15px 0; }
-      .hero p { color:#dbeafe; font-size:17px; line-height:1.7; max-width:570px; }
-      .eyebrow { color:#60a5fa; font-size:12px; font-weight:bold; letter-spacing:2px; text-transform:uppercase; }
-      .actions { display:flex; gap:12px; flex-wrap:wrap; margin-top:25px; }
-      .section { padding:55px 0; }
-      .section h2 { font-size:30px; margin-bottom:10px; }
-      .muted { color:#64748b; line-height:1.7; }
-      .cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; margin-top:25px; }
-      .card { background:white; border:1px solid #e5eaf2; border-radius:15px; padding:24px; box-shadow:0 8px 25px #14213d08; }
-      .symbol { width:44px; height:44px; display:grid; place-items:center; border-radius:12px; background:#eaf1ff; color:#2563eb; font-size:22px; font-weight:bold; }
-      .auth-wrap { min-height:75vh; display:grid; place-items:center; padding:35px 15px; }
-      .auth-card { width:100%; max-width:440px; background:white; border:1px solid #e5eaf2; border-radius:17px; padding:30px; box-shadow:0 12px 40px #102b5012; }
-      .auth-card h1 { margin-bottom:8px; }
-      label { display:block; font-size:13px; font-weight:bold; margin:17px 0 7px; }
-      input,select { width:100%; padding:13px; border:1px solid #cbd5e1; border-radius:9px; font-size:15px; background:white; }
-      input:focus,select:focus { outline:2px solid #bfdbfe; border-color:#2563eb; }
-      .password-row { display:flex; gap:8px; }
-      .password-row input { flex:1; min-width:0; }
-      .show-btn { background:white; border:1px solid #cbd5e1; border-radius:9px; padding:0 12px; cursor:pointer; }
-      .full { width:100%; margin-top:22px; }
-      .message { margin-top:15px; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
-      .text-link { color:#2563eb; font-weight:bold; }
-      .footer { background:#101b35; color:#cbd5e1; padding:25px; text-align:center; font-size:13px; }
-      .install-box { background:white; border:1px solid #dbeafe; border-radius:15px; padding:22px; margin-top:25px; }
-      .account-name { color:#bfdbfe!important; font-weight:bold; }
-      @media(max-width:600px) {
-        .topbar { padding:15px 5%; }
-        .nav { gap:10px; }
-        .nav a { font-size:12px; }
-        .hero { padding:55px 0; }
-        .auth-card { padding:23px; }
-        .brand { font-size:22px; }
-      }
+      @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap');
+      :root{--navy:#08152e;--navy2:#101f40;--blue:#2563eb;--blue2:#4f8cff;--gold:#f5c76a;--ink:#17233c;--muted:#71809a;--line:#e8edf5;--bg:#f5f7fb;--white:#fff;--green:#0f9f6e;--shadow:0 18px 50px rgba(10,28,62,.10)}
+      *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}a{text-decoration:none;color:inherit}button,input,select{font:inherit}button{cursor:pointer}.wrap{width:min(1160px,92%);margin:auto}.topbar{height:76px;background:rgba(8,21,46,.97);color:white;display:flex;align-items:center;position:sticky;top:0;z-index:20;border-bottom:1px solid rgba(255,255,255,.08)}.nav{display:flex;align-items:center;justify-content:space-between;gap:22px}.brand{display:flex;align-items:center;gap:11px;font:800 21px Manrope,sans-serif;letter-spacing:-.7px}.brandmark{width:39px;height:39px;border-radius:13px;background:linear-gradient(145deg,#347cff,#1645b5);display:grid;place-items:center;color:white;font:900 25px Manrope;box-shadow:0 7px 20px #2563eb55}.brand span{color:var(--gold)}.navlinks{display:flex;gap:27px;align-items:center;color:#d4dced;font-size:13px;font-weight:600}.navlinks a:hover{color:white}.navactions{display:flex;align-items:center;gap:10px}.btn{border:0;border-radius:12px;padding:12px 18px;font-weight:800;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:.2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}.btn-blue{background:linear-gradient(135deg,#347cff,#1c55d8);color:white;box-shadow:0 9px 20px #2563eb38}.btn-outline{border:1px solid #ffffff40;color:white;background:transparent}.btn-light{background:#edf3ff;color:#1d55c9}.btn-dark{background:var(--navy);color:white}.hero{background:radial-gradient(circle at 80% 15%,#214a91 0,transparent 32%),linear-gradient(120deg,#08152e,#10254b 65%,#12356c);color:white;padding:88px 0 78px;overflow:hidden;position:relative}.hero:after{content:'';position:absolute;width:420px;height:420px;border:1px solid #ffffff13;border-radius:50%;right:-100px;bottom:-260px;box-shadow:0 0 0 45px #ffffff08,0 0 0 90px #ffffff05}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center;position:relative;z-index:1}.eyebrow{display:inline-flex;gap:8px;align-items:center;padding:8px 12px;border:1px solid #ffffff25;background:#ffffff0d;border-radius:99px;color:#dce8ff;font-size:11px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase}.eyebrow i{width:7px;height:7px;background:var(--gold);border-radius:50%;box-shadow:0 0 12px var(--gold)}h1,h2,h3,p{margin-top:0}h1{font:800 clamp(38px,5vw,61px)/1.08 Manrope,sans-serif;letter-spacing:-2.7px;margin:22px 0}.hero h1 em{font-style:normal;color:var(--gold)}.hero-copy{font-size:16px;line-height:1.8;color:#c6d3e9;max-width:550px}.hero-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.trustline{display:flex;gap:18px;flex-wrap:wrap;margin-top:30px;color:#c8d5e9;font-size:12px}.trustline span{display:flex;align-items:center;gap:7px}.check{color:#6ee7b7;font-weight:900}.mock{background:linear-gradient(145deg,#ffffff18,#ffffff08);border:1px solid #ffffff25;border-radius:25px;padding:17px;box-shadow:0 30px 80px #0005;transform:rotate(1deg)}.mock-inner{background:#f8faff;border-radius:17px;padding:20px;color:var(--ink)}.mock-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800}.avatar{width:34px;height:34px;border-radius:12px;background:#dce8ff;color:#1d55c9;display:grid;place-items:center;font-weight:900}.balance{margin-top:20px;background:linear-gradient(120deg,#10264d,#1e4c9b);border-radius:16px;padding:20px;color:white}.balance small{color:#c3d6f5}.balance strong{display:block;font:800 29px Manrope;margin:8px 0}.balance-foot{display:flex;justify-content:space-between;font-size:10px;color:#c8d8f3}.quickgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.quick{background:white;border:1px solid #edf0f6;border-radius:13px;padding:13px 5px;text-align:center;font-size:10px;font-weight:800}.quick b{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 7px;border-radius:10px;background:#edf3ff;color:#2460d6;font-size:16px}.mock-row{display:flex;justify-content:space-between;align-items:center;padding:13px 2px;border-bottom:1px solid #edf0f5;font-size:11px}.mock-row:last-child{border:0}.section{padding:76px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 38px}.kicker{font-size:11px;font-weight:900;letter-spacing:1.4px;text-transform:uppercase;color:#2864d7}.section-head h2{font:800 clamp(27px,3vw,38px) Manrope;letter-spacing:-1.3px;margin:12px 0}.section-head p{color:var(--muted);line-height:1.7}.service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}.service{background:white;border:1px solid var(--line);border-radius:19px;padding:24px;box-shadow:0 8px 28px #0d224008;transition:.25s}.service:hover{transform:translateY(-5px);box-shadow:var(--shadow)}.service-icon{width:47px;height:47px;border-radius:15px;background:#edf3ff;color:#245bd0;display:grid;place-items:center;font-size:21px;margin-bottom:18px}.service h3{font:800 17px Manrope;margin-bottom:8px}.service p{font-size:13px;color:var(--muted);line-height:1.65;margin:0}.network-band{background:#fff;border-block:1px solid var(--line);padding:28px 0}.network-row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}.network-row strong{font:800 14px Manrope}.network-pill{padding:11px 18px;border-radius:12px;background:#f5f7fb;color:#34435f;font-weight:800;font-size:13px}.promo{background:linear-gradient(115deg,#0b1a37,#163a77);border-radius:24px;padding:42px;color:white;display:flex;align-items:center;justify-content:space-between;gap:25px}.promo h2{font:800 29px Manrope;margin:0 0 9px}.promo p{color:#c6d5ee;margin:0;line-height:1.6}.footer{background:#071329;color:#aebbd1;padding:45px 0 25px;font-size:12px}.footer-row{display:flex;justify-content:space-between;gap:25px;flex-wrap:wrap}.footer .brand{color:white}.footer small{display:block;margin-top:25px;color:#7586a4}
+      .auth-shell{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:white}.auth-side{background:radial-gradient(circle at 20% 15%,#244e91,transparent 35%),linear-gradient(145deg,#08152e,#102b58);color:white;padding:55px;display:flex;flex-direction:column;justify-content:space-between}.auth-side h2{font:800 38px/1.15 Manrope;max-width:430px;letter-spacing:-1.5px}.auth-side p{color:#c1d0e7;line-height:1.8;max-width:420px}.auth-main{display:grid;place-items:center;padding:35px 20px}.auth-card{width:min(420px,100%)}.auth-card h1{font:800 30px Manrope;letter-spacing:-1px;margin:0 0 8px;color:var(--ink)}.auth-card>p{color:var(--muted);font-size:13px;margin-bottom:25px}.field{margin:15px 0}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:7px}.field input,.field select{width:100%;padding:14px 14px;border:1px solid #dfe5ef;border-radius:11px;outline:none;background:#fff;color:var(--ink)}.field input:focus,.field select:focus{border-color:#4c82ec;box-shadow:0 0 0 3px #2563eb17}.full{width:100%}.notice{font-size:12px;padding:12px 14px;border-radius:10px;background:#edf4ff;color:#234e9d;margin:14px 0;line-height:1.5}.error{background:#fff0f0;color:#b42318}.success{background:#eafaf2;color:#087443}.auth-links{display:flex;justify-content:space-between;gap:12px;margin-top:17px;font-size:12px;color:#315fc0;font-weight:700}.auth-bottom{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+      .dash-layout{min-height:100vh;display:grid;grid-template-columns:250px 1fr;background:#f5f7fb}.sidebar{background:#091832;color:#d8e3f5;padding:25px 17px;display:flex;flex-direction:column;min-height:100vh;position:sticky;top:0;height:100vh}.sidebar .brand{padding:0 10px 30px}.side-label{font-size:9px;letter-spacing:1.5px;color:#7285a5;font-weight:900;padding:15px 12px 8px}.side-link{display:flex;align-items:center;gap:12px;padding:12px;border-radius:11px;color:#aebed8;font-size:12px;font-weight:700;margin:2px 0}.side-link .ico{width:22px;text-align:center;font-size:15px}.side-link.active,.side-link:hover{background:linear-gradient(100deg,#245fd0,#1a438d);color:white;box-shadow:0 8px 20px #0002}.side-bottom{margin-top:auto;border-top:1px solid #ffffff18;padding-top:15px}.dash-main{min-width:0}.dash-top{height:75px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}.crumb{font-size:12px;color:var(--muted)}.dash-user{display:flex;align-items:center;gap:11px;font-size:12px;font-weight:800}.dash-content{padding:30px 32px 60px;max-width:1400px;margin:auto}.dash-title{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;margin-bottom:25px}.dash-title h1{font:800 27px Manrope;letter-spacing:-1px;margin:0 0 6px}.dash-title p{font-size:12px;color:var(--muted);margin:0}.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:19px;box-shadow:0 5px 20px #0b1b3506}.stat-top{display:flex;align-items:center;justify-content:space-between;color:var(--muted);font-size:11px;font-weight:700}.stat-icon{width:35px;height:35px;border-radius:11px;background:#edf3ff;color:#2864d7;display:grid;place-items:center;font-size:16px}.stat strong{display:block;font:800 25px Manrope;margin:13px 0 5px;color:#142342}.stat small{color:#8793a8;font-size:10px}.dash-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;margin-top:17px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:21px;min-width:0}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.panel h3{font:800 14px Manrope;margin:0}.panel-sub{font-size:10px;color:var(--muted)}.chart{height:190px;display:flex;align-items:end;gap:12px;padding:12px 5px 0;border-bottom:1px solid var(--line);background:repeating-linear-gradient(to bottom,transparent 0,transparent 46px,#eef1f6 47px)}.bar-wrap{height:100%;flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px}.bar{width:min(28px,70%);background:linear-gradient(180deg,#5591ff,#2257c6);border-radius:7px 7px 2px 2px;min-height:5px}.bar-label{font-size:9px;color:#8793a8}.activity{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #eff2f7}.activity:last-child{border:0}.activity-icon{width:34px;height:34px;border-radius:11px;background:#edf3ff;color:#2864d7;display:grid;place-items:center}.activity-text{flex:1;min-width:0}.activity-text b{display:block;font-size:11px}.activity-text small{font-size:9px;color:var(--muted)}.amount{font-size:11px;font-weight:900}.tag{display:inline-block;border-radius:99px;padding:5px 8px;font-size:9px;font-weight:900;background:#eafaf2;color:#0c8a5a}.tag.pending{background:#fff5df;color:#a36b09}.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}.quick-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.action{border:1px solid var(--line);background:#fff;border-radius:13px;padding:14px;text-align:left;color:var(--ink)}.action b{display:block;font-size:11px;margin:7px 0 3px}.action small{font-size:9px;color:var(--muted)}.action span{font-size:18px;color:#2864d7}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid #eff2f7;font-size:10px}th{color:#8190a7;font-weight:800}td{color:#34435f}.mobile-nav{display:none}.loading{color:var(--muted);font-size:12px;padding:18px}.hide{display:none!important}
+      @media(max-width:850px){.navlinks{display:none}.hero-grid{grid-template-columns:1fr;gap:35px}.hero{padding:65px 0}.mock{max-width:520px;margin:auto;width:100%}.service-grid{grid-template-columns:repeat(2,1fr)}.stat-grid{grid-template-columns:repeat(2,1fr)}.dash-layout{grid-template-columns:1fr}.sidebar{display:none}.dash-top{padding:0 18px}.dash-content{padding:23px 18px 90px}.mobile-nav{display:flex;position:fixed;z-index:30;bottom:0;left:0;right:0;background:white;border-top:1px solid var(--line);justify-content:space-around;padding:9px 5px calc(9px + env(safe-area-inset-bottom));box-shadow:0 -7px 25px #0b1b350c}.mobile-nav a{font-size:9px;color:#74829a;text-align:center;font-weight:800}.mobile-nav a span{display:block;font-size:17px;margin-bottom:3px}.mobile-nav a.active{color:#245fd0}.auth-shell{grid-template-columns:1fr}.auth-side{display:none}}
+      @media(max-width:560px){.navactions .btn-outline{display:none}.hero h1{letter-spacing:-1.7px}.hero-copy{font-size:14px}.service-grid{grid-template-columns:1fr}.section{padding:55px 0}.promo{padding:27px;display:block}.promo .btn{margin-top:20px}.network-row{justify-content:center}.network-row strong{width:100%;text-align:center}.dash-grid{grid-template-columns:1fr}.dash-title{display:block}.dash-title .btn{margin-top:14px}.quick-actions{grid-template-columns:repeat(3,1fr)}.stat{padding:14px}.stat strong{font-size:21px}.dash-top{height:65px}.dash-content{padding:20px 13px 90px}.panel{padding:16px}}
     `;
 
-    const header = `
-      <header class="topbar">
-        <a class="brand" href="/">Quick<span>Max</span></a>
-        <nav class="nav" id="accountArea">
-          <a href="/">Home</a>
-          <a href="/login">Sign in</a>
-          <a class="btn" href="/register">Create account</a>
-        </nav>
-      </header>
-    `;
-
-    const footer = `
-      <footer class="footer">
-        © 2026 QuickMax. Simple, reliable digital services.
-      </footer>
-    `;
-
-    // AUTHENTICATION AND ACCOUNT DISPLAY
+    const icon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#08152e"/><rect x="40" y="40" width="432" height="432" rx="90" fill="#2563eb"/><text x="256" y="355" font-size="340" font-family="Arial" font-weight="bold" text-anchor="middle" fill="white">Q</text></svg>`;
     const authScript = `
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-      <script>
-        const client = window.supabase.createClient(
-          "${SUPABASE_URL}",
-          "${SUPABASE_KEY}"
-        );
-
-        function togglePassword(id, button) {
-          const field = document.getElementById(id);
-          field.type = field.type === "password" ? "text" : "password";
-          button.textContent = field.type === "password" ? "Show" : "Hide";
-        }
-
-        // UPDATE HEADER WHEN A USER IS SIGNED IN
-        async function updateAccountArea() {
-          const area = document.getElementById("accountArea");
-          if (!area) return;
-
-          const result = await client.auth.getSession();
-          if (result.error || !result.data.session) return;
-
-          const user = result.data.session.user;
-          const name = user.user_metadata?.full_name || user.email || "My account";
-
-          area.innerHTML = '<a href="/">Home</a>';
-
-          const account = document.createElement("span");
-          account.className = "account-name";
-          account.textContent = name;
-          area.appendChild(account);
-
-          const logout = document.createElement("button");
-          logout.className = "btn";
-          logout.textContent = "Sign out";
-          logout.addEventListener("click", async () => {
-            logout.disabled = true;
-            const response = await client.auth.signOut();
-            if (response.error) {
-              alert(response.error.message);
-              logout.disabled = false;
-              return;
-            }
-            window.location.href = "/";
-          });
-          area.appendChild(logout);
-        }
-
-        updateAccountArea();
-
-        client.auth.onAuthStateChange(() => {
-          updateAccountArea();
-        });
-
-        // REGISTER
-        const registerForm = document.getElementById("registerForm");
-
-        if (registerForm) {
-          registerForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const button = document.getElementById("registerButton");
-            const message = document.getElementById("registerMessage");
-            button.disabled = true;
-            button.textContent = "Creating account...";
-
-            try {
-              const name = document.getElementById("fullName").value.trim();
-              const email = document.getElementById("registerEmail").value.trim();
-              const password = document.getElementById("registerPassword").value;
-              const role = document.getElementById("accountType").value;
-
-              if (password.length < 8) throw new Error("Your password must contain at least 8 characters.");
-
-              const result = await client.auth.signUp({
-                email,
-                password,
-                options: {
-                  emailRedirectTo: location.origin + "/login",
-                  data: { full_name: name, requested_role: role }
-                }
-              });
-
-              if (result.error) throw result.error;
-
-              message.style.color = "#15803d";
-              message.textContent = result.data.session
-                ? "Account created successfully! You can now sign in."
-                : "Registration submitted. Check your email if confirmation is enabled.";
-              registerForm.reset();
-            } catch (error) {
-              message.style.color = "#dc2626";
-              message.textContent = error.message || "Registration failed.";
-            } finally {
-              button.disabled = false;
-              button.textContent = "Create account";
-            }
-          });
-        }
-
-        // LOGIN
-        const loginForm = document.getElementById("loginForm");
-
-        if (loginForm) {
-          loginForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const button = document.getElementById("loginButton");
-            const message = document.getElementById("loginMessage");
-            button.disabled = true;
-            button.textContent = "Signing in...";
-
-            try {
-              const email = document.getElementById("loginEmail").value.trim();
-              const password = document.getElementById("loginPassword").value;
-              const result = await client.auth.signInWithPassword({ email, password });
-              if (result.error) throw result.error;
-
-              message.style.color = "#15803d";
-              message.textContent = "Login successful! Welcome to QuickMax.";
-              setTimeout(() => window.location.href = "/", 1000);
-            } catch (error) {
-              message.style.color = "#dc2626";
-              message.textContent = error.message || "Sign in failed.";
-            } finally {
-              button.disabled = false;
-              button.textContent = "Sign in";
-            }
-          });
-        }
-
-        // FORGOT PASSWORD
-        const forgotForm = document.getElementById("forgotForm");
-
-        if (forgotForm) {
-          forgotForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const button = document.getElementById("forgotButton");
-            const message = document.getElementById("forgotMessage");
-            const email = document.getElementById("forgotEmail").value.trim();
-            button.disabled = true;
-            button.textContent = "Sending email...";
-
-            try {
-              const result = await client.auth.resetPasswordForEmail(email, {
-                redirectTo: location.origin + "/reset-password"
-              });
-              if (result.error) throw result.error;
-              message.style.color = "#15803d";
-              message.textContent = "If an account exists for this email, a password reset link has been sent. Check your inbox and spam folder.";
-            } catch (error) {
-              message.style.color = "#dc2626";
-              message.textContent = error.message || "Unable to send reset email.";
-            } finally {
-              button.disabled = false;
-              button.textContent = "Send reset link";
-            }
-          });
-        }
-
-        // RESET PASSWORD
-        const resetForm = document.getElementById("resetForm");
-
-        if (resetForm) {
-          const message = document.getElementById("resetMessage");
-          const button = document.getElementById("resetButton");
-
-          resetForm.addEventListener("submit", async event => {
-            event.preventDefault();
-            const password = document.getElementById("newPassword").value;
-            const confirmPassword = document.getElementById("confirmPassword").value;
-
-            if (password.length < 8) {
-              message.style.color = "#dc2626";
-              message.textContent = "Your new password must contain at least 8 characters.";
-              return;
-            }
-
-            if (password !== confirmPassword) {
-              message.style.color = "#dc2626";
-              message.textContent = "The two passwords do not match.";
-              return;
-            }
-
-            button.disabled = true;
-            button.textContent = "Updating password...";
-
-            try {
-              const session = await client.auth.getSession();
-              if (session.error) throw session.error;
-              if (!session.data.session) throw new Error("Your recovery link is missing or has expired. Please request a new password reset link.");
-
-              const result = await client.auth.updateUser({ password });
-              if (result.error) throw result.error;
-
-              message.style.color = "#15803d";
-              message.textContent = "Your password has been updated successfully. You can now sign in.";
-              resetForm.reset();
-
-              setTimeout(async () => {
-                await client.auth.signOut();
-                location.href = "/login";
-              }, 1800);
-            } catch (error) {
-              message.style.color = "#dc2626";
-              message.textContent = error.message || "Password update failed.";
-              button.disabled = false;
-              button.textContent = "Update password";
-            }
-          });
-        }
-
-        // REGISTER SERVICE WORKER FOR APP INSTALLATION
-        if ("serviceWorker" in navigator) {
-          window.addEventListener("load", () => {
-            navigator.serviceWorker.register("/sw.js").catch(error => {
-              console.log("App setup:", error);
-            });
-          });
-        }
-
-        // ANDROID INSTALL BUTTON
-        let installPrompt = null;
-
-        window.addEventListener("beforeinstallprompt", event => {
-          event.preventDefault();
-          installPrompt = event;
-          const button = document.getElementById("installButton");
-          if (button) button.style.display = "inline-block";
-        });
-
-        const installButton = document.getElementById("installButton");
-
-        if (installButton) {
-          installButton.addEventListener("click", async () => {
-            if (!installPrompt) {
-              alert("If installation is unavailable, open Chrome's menu and select Install app or Add to Home screen.");
-              return;
-            }
-            installPrompt.prompt();
-            await installPrompt.userChoice;
-            installPrompt = null;
-            installButton.style.display = "none";
-          });
-        }
-
-        // IPHONE INSTALL INSTRUCTIONS
-        const iphoneMessage = document.getElementById("iphoneMessage");
-        if (iphoneMessage && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
-          iphoneMessage.style.display = "block";
-        }
-      </script>
+      const SB_URL=${JSON.stringify(SUPABASE_URL)}, SB_KEY=${JSON.stringify(SUPABASE_KEY)};
+      let sb=null, currentUser=null, currentProfile=null;
+      const $=s=>document.querySelector(s);
+      function message(text,type='notice'){let n=$('#message');if(n){n.className='notice '+type;n.textContent=text;n.classList.remove('hide')}}
+      function safe(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+      async function init(){if(!window.supabase)return;sb=window.supabase.createClient(SB_URL,SB_KEY);const {data}=await sb.auth.getSession();currentUser=data.session?.user||null;if(currentUser){const p=await sb.from('profiles').select('*').eq('id',currentUser.id).maybeSingle();currentProfile=p.data||{};}updateHeader();if(document.body.dataset.page==='dashboard')loadDashboard();}
+      function updateHeader(){const area=$('#account-area');if(!area)return;if(currentUser){area.innerHTML='<a class="btn btn-outline" href="/dashboard">My dashboard</a><button class="btn btn-blue" id="logout-btn">Sign out</button>';$('#logout-btn')?.addEventListener('click',logout)}else{area.innerHTML='<a class="btn btn-outline" href="/login">Log in</a><a class="btn btn-blue" href="/register">Create account</a>'}}
+      async function logout(){if(sb)await sb.auth.signOut();location.href='/'}
+      async function submitAuth(kind){const email=$('#email')?.value.trim(),password=$('#password')?.value, name=$('#full_name')?.value.trim(), role=$('#role')?.value||'customer';if(!email||!password){message('Please enter your email and password.','error');return}if(kind==='register'&&(!name||password.length<8)){message('Enter your full name and use a password with at least 8 characters.','error');return}const btn=$('#submit-btn');if(btn){btn.disabled=true;btn.textContent='Please wait…'}try{if(kind==='register'){const {data,error}=await sb.auth.signUp({email,password,options:{data:{full_name:name,requested_role:role}}});if(error)throw error;if(data.session){location.href=role==='reseller'?'/reseller-apply':'/dashboard'}else message('Registration received. Check your email to confirm your account.','success')}else{const {error}=await sb.auth.signInWithPassword({email,password});if(error)throw error;location.href='/dashboard'}}catch(e){message(e.message||'Something went wrong. Please try again.','error')}finally{if(btn){btn.disabled=false;btn.textContent=kind==='register'?'Create my account':'Log in'}}}
+      async function sendReset(){const email=$('#email')?.value.trim();if(!email){message('Enter your email address first.','error');return}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/reset-password'});message(error?error.message:'If an account exists for that email, a password reset link has been sent.','success')}
+      async function updatePassword(){const password=$('#new-password')?.value;if(!password||password.length<8){message('Choose a password with at least 8 characters.','error');return}const {error}=await sb.auth.updateUser({password});message(error?error.message:'Your password has been updated. You can now log in.','success')}
+      function roleOf(){const role=String(currentProfile?.role||currentProfile?.account_type||currentUser?.user_metadata?.requested_role||'customer').toLowerCase();return role.includes('admin')?'admin':role.includes('reseller')?'reseller':'customer'}
+      const money=v=>new Intl.NumberFormat('en-GH',{style:'currency',currency:'GHS',maximumFractionDigits:2}).format(Number(v)||0);
+      async function countRows(table,filterColumn='user_id'){try{let q=sb.from(table).select('*',{count:'exact',head:true});if(filterColumn)q=q.eq(filterColumn,currentUser.id);const r=await q;return r.count??0}catch(e){return 0}}
+      async function loadDashboard(){if(!currentUser){location.href='/login?next=/dashboard';return}const role=roleOf();const target=role==='admin'?'/admin':role==='reseller'?'/reseller':'/customer';if(location.pathname==='/dashboard'){location.replace(target);return}const name=currentProfile?.full_name||currentUser.user_metadata?.full_name||currentUser.email?.split('@')[0]||'Member';$('#welcome-name').textContent=safe(name);$('#role-label').textContent=role[0].toUpperCase()+role.slice(1)+' account';const title=role==='admin'?'Platform overview':role==='reseller'?'Reseller overview':'Your account overview';$('#dash-heading').textContent=title;$('#dash-subtitle').textContent='Here is what is happening with your QuickMax account.';const nav=$('#side-nav');const links=role==='admin'?[['▦','Overview','/admin'],['♙','Customers','/admin#customers'],['♧','Resellers','/admin#resellers'],['▤','Orders','/admin#orders'],['₵','Payments','/admin#payments'],['⚙','Products','/admin#products']]:role==='reseller'?[['▦','Overview','/reseller'],['↗','My sales','/reseller#sales'],['₵','Commissions','/reseller#commissions'],['♧','Referrals','/reseller#referrals'],['◉','My wallet','/reseller#wallet']]:[['▦','Overview','/customer'],['＋','Buy services','/#services'],['▤','My orders','/customer#orders'],['◉','My wallet','/customer#wallet']];nav.innerHTML=links.map((l,i)=>'<a class="side-link '+(i===0?'active':'')+'" href="'+l[2]+'"><span class="ico">'+l[0]+'</span>'+l[1]+'</a>').join('');const mobile=$('#mobile-nav');mobile.innerHTML=links.slice(0,4).map((l,i)=>'<a class="'+(i===0?'active':'')+'" href="'+l[2]+'"><span>'+l[0]+'</span>'+l[1]+'</a>').join('');
+        const [orders,payments,commissions,apps]=await Promise.all([countRows('orders'),countRows('payments'),countRows('commissions','reseller_id'),countRows('reseller_applications')]);let stats=role==='admin'?[['Orders',orders,'▤','Database count'],['Payments',payments,'₵','Payment records'],['Reseller applications',apps,'♧','Applications'],['Commissions',commissions,'↗','Commission records']]:role==='reseller'?[['My orders',orders,'▤','Your order records'],['Commissions',commissions,'₵','Your commission records'],['Applications',apps,'♧','Application records'],['Reseller tier',safe(currentProfile?.tier||'Starter'),'◆','Current level']]:[['My orders',orders,'▤','Your order records'],['Payment records',payments,'₵','Payment history'],['Wallet balance',money(currentProfile?.wallet_balance||0),'◉','Available balance'],['Account status',safe(currentProfile?.status||'Active'),'✓','Profile status']];$('#stats').innerHTML=stats.map(s=>'<div class="stat"><div class="stat-top"><span>'+s[0]+'</span><span class="stat-icon">'+s[2]+'</span></div><strong>'+s[1]+'</strong><small>'+s[3]+'</small></div>').join('');$('#primary-actions').innerHTML=(role==='admin'?[['♧','Review applications','Manage reseller requests'],['▤','Review orders','Monitor service orders'],['⚙','Manage products','Update service catalogue']]:role==='reseller'?[['＋','Make a sale','Explore available services'],['↗','Track performance','View sales and targets'],['₵','View commissions','Review earnings']]:[['＋','Buy airtime or data','Explore available services'],['▤','Track an order','Check your order history'],['◉','Wallet activity','Review payment records']]).map((a,i)=>'<a class="action" href="'+(role==='admin'?['/admin#resellers','/admin#orders','/admin#products'][i]:role==='reseller'?['/#services','/reseller#sales','/reseller#commissions'][i]:['/#services','/customer#orders','/customer#wallet'][i])+'"><span>'+a[0]+'</span><b>'+a[1]+'</b><small>'+a[2]+'</small></a>').join('');$('#recent-list').innerHTML='<div class="empty">Your latest activity will appear here when transactions and orders are available.</div>';$('#chart-area').innerHTML=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map((d,i)=>'<div class="bar-wrap"><div class="bar" style="height:'+([35,55,42,78,60,90,68][i])+'%"></div><span class="bar-label">'+d+'</span></div>').join('');$('#dash-loading')?.classList.add('hide');}
+      async function applyReseller(){if(!currentUser){location.href='/login?next=/reseller-apply';return}const business=$('#business-name')?.value.trim(),phone=$('#phone')?.value.trim();if(!phone){message('Please enter your contact phone number.','error');return}const {error}=await sb.from('reseller_applications').insert({user_id:currentUser.id,business_name:business||null,phone,status:'pending'});if(error){message('Application could not be submitted: '+error.message,'error');return}message('Your reseller application has been submitted for review.','success')}
+      window.addEventListener('DOMContentLoaded',()=>{init().then(()=>{const page=document.body.dataset.page;if(page==='login'||page==='register')$('#submit-btn')?.addEventListener('click',()=>submitAuth(page));if(page==='forgot')$('#reset-btn')?.addEventListener('click',sendReset);if(page==='reset')$('#update-btn')?.addEventListener('click',updatePassword);if(page==='apply')$('#apply-btn')?.addEventListener('click',applyReseller)})});
     `;
 
-    function makePage(title, content) {
-      return `<!DOCTYPE html>
-      <html lang="en">
-      <head>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#101b35">
-        <meta name="apple-mobile-web-app-capable" content="yes">
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-        <meta name="apple-mobile-web-app-title" content="QuickMax">
-        <link rel="manifest" href="/manifest.webmanifest">
-        <link rel="icon" href="/icon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-        <title>${title}</title>
-        <style>${styles}</style>
-      </head>
-      <body>
-        ${header}
-        ${content}
-        ${footer}
-        ${authScript}
-      </body>
-      </html>`;
+    function page(title, body, pageType = "") {
+      return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#08152e"><meta name="description" content="QuickMax — smarter digital services and reseller opportunities."><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><title>${title} | QuickMax</title><style>${styles}</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body data-page="${pageType}">${body}<script>${authScript}</script></body></html>`;
     }
+    const brand = `<a class="brand" href="/"><span class="brandmark">Q</span>Quick<span>Max</span></a>`;
+    const header = `<header class="topbar"><div class="wrap nav">${brand}<nav class="navlinks"><a href="/#services">Services</a><a href="/#networks">Networks</a><a href="/reseller-apply">Become a reseller</a><a href="/#about">About</a></nav><div class="navactions" id="account-area"><a class="btn btn-outline" href="/login">Log in</a><a class="btn btn-blue" href="/register">Get started</a></div></div></header>`;
 
-    // REGISTRATION PAGE
-    if (path === "/register") {
-      const content = `
-        <main class="auth-wrap">
-          <section class="auth-card">
-            <div class="brand" style="color:#101b35">Quick<span>Max</span></div>
-            <h1>Create your account</h1>
-            <p class="muted">Join QuickMax to access our digital services.</p>
-            <form id="registerForm">
-              <label for="fullName">Full name</label>
-              <input id="fullName" type="text" autocomplete="name" placeholder="Your full name" required>
-              <label for="accountType">Account type</label>
-              <select id="accountType">
-                <option value="customer">Customer</option>
-                <option value="reseller">Reseller</option>
-              </select>
-              <label for="registerEmail">Email address</label>
-              <input id="registerEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-              <label for="registerPassword">Password</label>
-              <div class="password-row">
-                <input id="registerPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Create a password" required>
-                <button class="show-btn" type="button" onclick="togglePassword('registerPassword', this)">Show</button>
-              </div>
-              <button class="btn full" id="registerButton" type="submit">Create account</button>
-              <div class="message" id="registerMessage" role="status"></div>
-            </form>
-            <p class="muted" style="text-align:center;margin-top:22px">Already registered? <a class="text-link" href="/login">Sign in</a></p>
-            <p class="muted" style="text-align:center"><a href="/">Back to homepage</a></p>
-          </section>
-        </main>`;
-      return new Response(makePage("Create Account | QuickMax", content), {
-        headers: { "Content-Type": "text/html;charset=UTF-8", "Cache-Control": "no-store" }
-      });
-    }
+    if (path === "/icon.svg") return new Response(icon, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=86400" } });
+    if (path === "/manifest.webmanifest") return new Response(JSON.stringify({ name: "QuickMax", short_name: "QuickMax", start_url: "/", display: "standalone", background_color: "#08152e", theme_color: "#08152e", icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }] }), { headers: { "content-type": "application/manifest+json" } });
+    if (path === "/sw.js") return new Response(`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));`, { headers: { "content-type": "application/javascript" } });
 
-    // LOGIN PAGE
-    if (path === "/login") {
-      const content = `
-        <main class="auth-wrap">
-          <section class="auth-card">
-            <div class="brand" style="color:#101b35">Quick<span>Max</span></div>
-            <h1>Welcome back</h1>
-            <p class="muted">Sign in to continue to your QuickMax account.</p>
-            <form id="loginForm">
-              <label for="loginEmail">Email address</label>
-              <input id="loginEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-              <label for="loginPassword">Password</label>
-              <div class="password-row">
-                <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
-                <button class="show-btn" type="button" onclick="togglePassword('loginPassword', this)">Show</button>
-              </div>
-              <p style="text-align:right;margin-top:12px"><a class="text-link" href="/forgot-password">Forgot password?</a></p>
-              <button class="btn full" id="loginButton" type="submit">Sign in</button>
-              <div class="message" id="loginMessage" role="status"></div>
-            </form>
-            <p class="muted" style="text-align:center;margin-top:22px">New to QuickMax? <a class="text-link" href="/register">Create account</a></p>
-            <p class="muted" style="text-align:center"><a href="/">Back to homepage</a></p>
-          </section>
-        </main>`;
-      return new Response(makePage("Sign In | QuickMax", content), {
-        headers: { "Content-Type": "text/html;charset=UTF-8", "Cache-Control": "no-store" }
-      });
-    }
-
-    // FORGOT PASSWORD PAGE
-    if (path === "/forgot-password") {
-      const content = `
-        <main class="auth-wrap">
-          <section class="auth-card">
-            <div class="brand" style="color:#101b35">Quick<span>Max</span></div>
-            <h1>Forgot your password?</h1>
-            <p class="muted">Enter the email address connected to your account. We will send you a password reset link.</p>
-            <form id="forgotForm">
-              <label for="forgotEmail">Email address</label>
-              <input id="forgotEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
-              <button class="btn full" id="forgotButton" type="submit">Send reset link</button>
-              <div class="message" id="forgotMessage" role="status"></div>
-            </form>
-            <p class="muted" style="text-align:center;margin-top:22px">Remember your password? <a class="text-link" href="/login">Sign in</a></p>
-          </section>
-        </main>`;
-      return new Response(makePage("Forgot Password | QuickMax", content), {
-        headers: { "Content-Type": "text/html;charset=UTF-8", "Cache-Control": "no-store" }
-      });
-    }
-
-    // RESET PASSWORD PAGE
-    if (path === "/reset-password") {
-      const content = `
-        <main class="auth-wrap">
-          <section class="auth-card">
-            <div class="brand" style="color:#101b35">Quick<span>Max</span></div>
-            <h1>Create a new password</h1>
-            <p class="muted">Enter your new password below. Use at least 8 characters.</p>
-            <form id="resetForm">
-              <label for="newPassword">New password</label>
-              <div class="password-row">
-                <input id="newPassword" type="password" autocomplete="new-password" minlength="8" placeholder="New password" required>
-                <button class="show-btn" type="button" onclick="togglePassword('newPassword', this)">Show</button>
-              </div>
-              <label for="confirmPassword">Confirm new password</label>
-              <div class="password-row">
-                <input id="confirmPassword" type="password" autocomplete="new-password" minlength="8" placeholder="Enter password again" required>
-                <button class="show-btn" type="button" onclick="togglePassword('confirmPassword', this)">Show</button>
-              </div>
-              <button class="btn full" id="resetButton" type="submit">Update password</button>
-              <div class="message" id="resetMessage" role="status">Open this page using the latest password reset link sent to your email.</div>
-            </form>
-            <p class="muted" style="text-align:center;margin-top:22px"><a class="text-link" href="/login">Return to sign in</a></p>
-          </section>
-        </main>`;
-      return new Response(makePage("Reset Password | QuickMax", content), {
-        headers: { "Content-Type": "text/html;charset=UTF-8", "Cache-Control": "no-store" }
-      });
-    }
-
-    // HOMEPAGE
     if (path === "/") {
-      const homeContent = `
-        <main>
-          <section class="hero">
-            <div class="container">
-              <div class="eyebrow">Digital services, made simple</div>
-              <h1>Your connection.<br>Our priority.</h1>
-              <p>Buy mobile data and airtime through a simple and convenient experience. QuickMax brings essential digital services together in one place.</p>
-              <div class="actions" id="homeActions">
-                <a class="btn" href="/register">Get started</a>
-                <a class="btn btn-light" href="/login">Sign in</a>
-              </div>
-            </div>
-          </section>
-
-          <section class="section">
-            <div class="container">
-              <div class="eyebrow">Our services</div>
-              <h2>Everything you need, in one place</h2>
-              <p class="muted">Explore our services. Sign in when you are ready to purchase.</p>
-              <div class="cards">
-                <article class="card">
-                  <div class="symbol">▤</div>
-                  <h3>Mobile data</h3>
-                  <p class="muted">Explore mobile data services for supported networks.</p>
-                  <a class="btn" href="/login">Buy data</a>
-                </article>
-                <article class="card">
-                  <div class="symbol">↗</div>
-                  <h3>Airtime</h3>
-                  <p class="muted">Access airtime services for supported networks.</p>
-                  <a class="btn" href="/login">Buy airtime</a>
-                </article>
-                <article class="card">
-                  <div class="symbol">◎</div>
-                  <h3>Reseller business</h3>
-                  <p class="muted">Explore reseller opportunities with QuickMax.</p>
-                  <a class="btn" href="/register">Join as reseller</a>
-                </article>
-              </div>
-
-              <div class="install-box">
-                <h2>Get the QuickMax app</h2>
-                <p class="muted">Install QuickMax on your phone for quick access.</p>
-                <button class="btn" id="installButton" style="display:none">Install QuickMax</button>
-                <p id="iphoneMessage" class="muted" style="display:none">
-                  On iPhone: open this website in Safari, tap the Share button, then choose Add to Home Screen.
-                </p>
-                <p class="muted">On Android, use Chrome and choose Install app or Add to Home screen from the browser menu.</p>
-              </div>
-            </div>
-          </section>
-
-          <section class="section" style="background:white">
-            <div class="container">
-              <div class="eyebrow">Supported networks</div>
-              <h2>Networks in Ghana</h2>
-              <div class="cards">
-                <div class="card"><h3>MTN Ghana</h3><p class="muted">MTN</p></div>
-                <div class="card"><h3>Telecel Ghana</h3><p class="muted">Telecel</p></div>
-                <div class="card"><h3>AT Ghana</h3><p class="muted">AT</p></div>
-              </div>
-            </div>
-          </section>
-
-          <section class="section">
-            <div class="container" style="text-align:center">
-              <h2>Ready to get started?</h2>
-              <p class="muted">Create an account or sign in to continue.</p>
-              <div class="actions" style="justify-content:center">
-                <a class="btn" href="/register">Create account</a>
-                <a class="btn" href="/login">Sign in</a>
-              </div>
-            </div>
-          </section>
-        </main>`;
-
-      return new Response(makePage("QuickMax | Digital Services", homeContent), {
-        headers: { "Content-Type": "text/html;charset=UTF-8", "Cache-Control": "no-store" }
-      });
+      const body = `${header}<main><section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow"><i></i> Your digital world, made simpler</div><h1>One smart place for <em>everyday</em> digital services.</h1><p class="hero-copy">Welcome to QuickMax. Enjoy a simpler way to access digital services, manage your transactions and grow your reseller business — all from one secure platform.</p><div class="hero-buttons"><a class="btn btn-blue" href="/register">Create your free account&nbsp; →</a><a class="btn btn-outline" href="/reseller-apply">Become a reseller</a></div><div class="trustline"><span><b class="check">✓</b> Simple account management</span><span><b class="check">✓</b> Clear transaction history</span><span><b class="check">✓</b> Built for mobile</span></div></div><div class="mock"><div class="mock-inner"><div class="mock-head"><span>QUICKMAX OVERVIEW</span><span class="avatar">Q</span></div><div class="balance"><small>Wallet overview</small><strong>GHS 0.00</strong><div class="balance-foot"><span>Available balance</span><span>••••  ••••</span></div></div><div class="quickgrid"><div class="quick"><b>↗</b>Airtime</div><div class="quick"><b>▥</b>Data</div><div class="quick"><b>▤</b>Orders</div><div class="quick"><b>＋</b>More</div></div><div style="font:800 12px Manrope;margin-top:20px">Recent activity</div><div class="mock-row"><span>◉ &nbsp;Account created</span><b>Ready</b></div><div class="mock-row"><span>▤ &nbsp;Transactions</span><span style="color:#8793a8">View history</span></div></div></div></div></section><section class="section" id="services"><div class="wrap"><div class="section-head"><div class="kicker">QuickMax services</div><h2>Everything you need, in one place</h2><p>A clean, convenient platform designed to make everyday digital services easier to access and manage.</p></div><div class="service-grid"><article class="service"><div class="service-icon">▥</div><h3>Airtime & data</h3><p>Access mobile top-up services through a simple, organised experience.</p></article><article class="service"><div class="service-icon">◉</div><h3>Wallet overview</h3><p>Keep track of your available balance and wallet activity in one place.</p></article><article class="service"><div class="service-icon">▤</div><h3>Order tracking</h3><p>Review your orders and follow their progress from your account.</p></article><article class="service"><div class="service-icon">↗</div><h3>Reseller opportunities</h3><p>Apply to become a reseller and monitor your business performance.</p></article><article class="service"><div class="service-icon">₵</div><h3>Payment history</h3><p>Find your payment records and keep your transactions organised.</p></article><article class="service"><div class="service-icon">♧</div><h3>Account support</h3><p>Manage your profile and find the information you need.</p></article></div></div></section><section class="network-band" id="networks"><div class="wrap network-row"><strong>Designed for Ghana's mobile networks</strong><span class="network-pill">MTN Ghana</span><span class="network-pill">Telecel Ghana</span><span class="network-pill">AT Ghana</span></div></section><section class="section" id="about"><div class="wrap"><div class="promo"><div><h2>Build more with QuickMax.</h2><p>Join the platform, explore the services and discover the reseller experience.</p></div><a class="btn btn-blue" href="/reseller-apply">Explore reseller programme&nbsp; →</a></div></div></section></main><footer class="footer"><div class="wrap"><div class="footer-row"><div>${brand}<p style="max-width:300px;line-height:1.7">A smarter home for digital services and reseller opportunities.</p></div><div><b style="color:white">Explore</b><p style="margin-top:13px;line-height:2.1"><a href="/#services">Services</a><br><a href="/register">Create account</a><br><a href="/login">Sign in</a></p></div><div><b style="color:white">Resellers</b><p style="margin-top:13px;line-height:2.1"><a href="/reseller-apply">Apply to join</a></p></div></div><small>© ${new Date().getFullYear()} QuickMax. All rights reserved.</small></div></footer>`;
+      return new Response(page("Smarter digital services", body), { headers: { "content-type": "text/html;charset=UTF-8" } });
     }
 
-    return new Response("Page not found", {
-      status: 404,
-      headers: { "Content-Type": "text/plain;charset=UTF-8" }
-    });
+    if (path === "/register" || path === "/login") {
+      const isReg = path === "/register";
+      const body = `<div class="auth-shell"><aside class="auth-side">${brand}<div><div class="eyebrow"><i></i> Welcome to QuickMax</div><h2>${isReg ? "Start your smarter digital journey." : "Welcome back to your QuickMax account."}</h2><p>${isReg ? "Create your account to manage services, track transactions and explore reseller opportunities." : "Sign in to continue to your personal QuickMax dashboard."}</p></div><small style="color:#91a4c4">Secure account access · Built for your everyday needs</small></aside><main class="auth-main"><div class="auth-card"><h1>${isReg ? "Create your account" : "Sign in"}</h1><p>${isReg ? "Fill in your details to get started." : "Enter your account details below."}</p><div id="message" class="notice hide"></div>${isReg ? `<div class="field"><label>Full name</label><input id="full_name" autocomplete="name" placeholder="Your full name"></div>` : ""}<div class="field"><label>Email address</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="${isReg ? "new-password" : "current-password"}" placeholder="${isReg ? "At least 8 characters" : "Your password"}"></div>${isReg ? `<div class="field"><label>Account type</label><select id="role"><option value="customer">Customer</option><option value="reseller">Reseller applicant</option></select></div>` : ""}<button class="btn btn-blue full" id="submit-btn">${isReg ? "Create my account" : "Log in"}</button><div class="auth-links"><a href="/">← Back home</a>${isReg ? `<a href="/login">Already registered? Sign in</a>` : `<a href="/forgot-password">Forgot password?</a>`}</div><div class="auth-bottom">By continuing, you agree to use QuickMax responsibly.</div></div></main></div>`;
+      return new Response(page(isReg ? "Create account" : "Sign in", body, isReg ? "register" : "login"), { headers: { "content-type": "text/html;charset=UTF-8" } });
+    }
+
+    if (path === "/forgot-password" || path === "/reset-password") {
+      const isReset = path === "/reset-password";
+      const body = `<div class="auth-shell"><aside class="auth-side">${brand}<div><h2>${isReset ? "Choose a new password." : "Let's get you back in."}</h2><p>${isReset ? "Set a new password for your QuickMax account." : "Enter the email address linked to your account. We will send a password reset link if an account exists."}</p></div><small style="color:#91a4c4">QuickMax account security</small></aside><main class="auth-main"><div class="auth-card"><h1>${isReset ? "Reset password" : "Forgot password?"}</h1><p>${isReset ? "Choose a strong password you have not used before." : "We'll help you recover access."}</p><div id="message" class="notice hide"></div>${isReset ? `<div class="field"><label>New password</label><input id="new-password" type="password" placeholder="At least 8 characters"></div><button class="btn btn-blue full" id="update-btn">Update password</button>` : `<div class="field"><label>Email address</label><input id="email" type="email" placeholder="you@example.com"></div><button class="btn btn-blue full" id="reset-btn">Send reset link</button>`}<div class="auth-links"><a href="/login">← Back to sign in</a></div></div></main></div>`;
+      return new Response(page(isReset ? "Reset password" : "Forgot password", body, isReset ? "reset" : "forgot"), { headers: { "content-type": "text/html;charset=UTF-8" } });
+    }
+
+    if (["/dashboard", "/customer", "/reseller", "/admin"].includes(path)) {
+      const role = path === "/admin" ? "admin" : path === "/reseller" ? "reseller" : "customer";
+      const body = `<div class="dash-layout"><aside class="sidebar">${brand}<div class="side-label">WORKSPACE</div><nav id="side-nav"><a class="side-link active" href="/dashboard"><span class="ico">▦</span>Overview</a></nav><div class="side-bottom"><a class="side-link" href="/"><span class="ico">⌂</span>Visit homepage</a><a class="side-link" href="#" onclick="event.preventDefault();document.querySelector('#logout-hidden').click()"><span class="ico">⇥</span>Sign out</a></div></aside><main class="dash-main"><header class="dash-top"><div><div class="crumb">QUICKMAX / <b id="role-label">ACCOUNT</b></div></div><div class="dash-user"><span class="avatar">Q</span><span id="welcome-name">Welcome</span></div></header><div class="dash-content"><div class="dash-title"><div><h1 id="dash-heading">Your overview</h1><p id="dash-subtitle">Your account at a glance.</p></div><a class="btn btn-blue" href="/#services">Explore services&nbsp; →</a></div><div id="dash-loading" class="loading">Loading your secure account overview…</div><section class="stat-grid" id="stats"></section><section class="panel" style="margin-top:17px"><div class="panel-head"><h3>Quick actions</h3><span class="panel-sub">Shortcuts for your account</span></div><div class="quick-actions" id="primary-actions"></div></section><div class="dash-grid"><section class="panel"><div class="panel-head"><h3>Activity overview</h3><span class="panel-sub">Illustrative weekly view</span></div><div class="chart" id="chart-area"></div><p class="panel-sub" style="margin:13px 0 0">Your chart will reflect verified platform records as analytics are connected.</p></section><section class="panel"><div class="panel-head"><h3>Recent activity</h3><span class="panel-sub">Latest updates</span></div><div id="recent-list"><div class="empty">Loading activity…</div></div></section></div><section class="panel" style="margin-top:17px"><div class="panel-head"><h3>Account workspace</h3><span class="panel-sub">QuickMax tools</span></div><div class="table-wrap"><table><thead><tr><th>AREA</th><th>ACCESS</th><th>STATUS</th></tr></thead><tbody><tr><td>Profile and account</td><td>Personal</td><td><span class="tag">Available</span></td></tr><tr><td>Orders and payments</td><td>Based on account permissions</td><td><span class="tag">Connected view</span></td></tr><tr><td>Advanced transactions</td><td>Requires configured database policies</td><td><span class="tag pending">Setup required</span></td></tr></tbody></table></div></section></div><button id="logout-hidden" class="hide" onclick="logout()"></button></main></div><nav class="mobile-nav" id="mobile-nav"><a class="active" href="/dashboard"><span>▦</span>Home</a><a href="/#services"><span>＋</span>Services</a><a href="/"><span>⌂</span>Website</a></nav>`;
+      return new Response(page(role + " dashboard", body, "dashboard"), { headers: { "content-type": "text/html;charset=UTF-8" } });
+    }
+
+    if (path === "/reseller-apply") {
+      const body = `${header}<section class="section"><div class="wrap" style="max-width:650px"><div class="section-head"><div class="kicker">QuickMax reseller programme</div><h2>Grow with QuickMax</h2><p>Submit your interest in becoming a reseller. Your application will be reviewed by the platform team.</p></div><div class="panel"><div id="message" class="notice hide"></div><div class="field"><label>Business or display name (optional)</label><input id="business-name" placeholder="Your business name"></div><div class="field"><label>Contact phone number</label><input id="phone" type="tel" placeholder="Your active phone number"></div><button class="btn btn-blue full" id="apply-btn">Submit reseller application</button><p class="panel-sub" style="margin:14px 0 0">You must be signed in. Do not submit payment or banking passwords in this form.</p></div></div></section>`;
+      return new Response(page("Reseller application", body, "apply"), { headers: { "content-type": "text/html;charset=UTF-8" } });
+    }
+
+    return new Response(page("Page not found", `${header}<section class="section"><div class="wrap" style="text-align:center"><h1 style="font:800 38px Manrope">Page not found</h1><p style="color:var(--muted)">The page you requested could not be found.</p><a class="btn btn-blue" href="/">Return to QuickMax</a></div></section>`), { status: 404, headers: { "content-type": "text/html;charset=UTF-8" } });
   }
 };

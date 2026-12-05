@@ -285,6 +285,18 @@ p { line-height:1.6; }
 }
 .splash-name { font-size:32px;font-weight:950;letter-spacing:4px;margin-top:25px; }
 .splash-tag { color:var(--gold);font-size:11px;letter-spacing:2px;margin-top:10px; }
+/* QuickMax automatic welcome screen exit */
+#splash {
+  animation: quickmaxSplashHide 0.5s ease 4s forwards;
+}
+
+@keyframes quickmaxSplashHide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 </style>
 </head>
 

@@ -330,6 +330,7 @@ function showResellerSection(section, button) {
 }
 </script>
 
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
   const QUICKMAX_SUPABASE_URL = "https://grhmrrewetlfreidkxen.supabase.co";

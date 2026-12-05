@@ -850,16 +850,18 @@ if ("serviceWorker" in navigator) {
   });
 }
 
-window.addEventListener("load", () => {
-  setTimeout(() => {
-    const splash = $("splash");
-    if (splash) {
-      splash.style.opacity = "0";
-      setTimeout(() => splash.remove(), 650);
-    }
-  }, 4000);
-});
+const splashScreen = $("splash");
 
+if (splashScreen) {
+  setTimeout(() => {
+    splashScreen.style.opacity = "0";
+    splashScreen.style.visibility = "hidden";
+
+    setTimeout(() => {
+      splashScreen.remove();
+    }, 500);
+  }, 4000);
+}
 restoreSession();
 </script>
 </body>

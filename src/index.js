@@ -605,8 +605,7 @@ document.getElementById("loginBtn").addEventListener("click", async () => {
       return new Response(registerPage.replace("</body>", authScript + "</body>"), {
         headers: { "Content-Type": "text/html;charset=UTF-8" }
       });
-    }
-
+    
     if (path === "/login") {
       return new Response(loginPage.replace("</body>", authScript + "</body>"), {
         headers: { "Content-Type": "text/html;charset=UTF-8" }

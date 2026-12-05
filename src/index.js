@@ -101,3 +101,1130 @@ export default {
     return new Response(page("Page not found", `${header}<section class="section"><div class="wrap" style="text-align:center"><h1 style="font:800 38px Manrope">Page not found</h1><p style="color:var(--muted)">The page you requested could not be found.</p><a class="btn btn-blue" href="/">Return to QuickMax</a></div></section>`), { status: 404, headers: { "content-type": "text/html;charset=UTF-8" } });
   }
 };
+const appCss = `
+:root {
+  color-scheme: dark;
+  --bg: #070B18;
+  --panel: #10182B;
+  --panel2: #151F35;
+  --line: rgba(255,255,255,.09);
+  --gold: #E6BD62;
+  --blue: #477BFF;
+  --muted: #93A0B8;
+  --white: #F6F8FC;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  color: var(--white);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(55,100,220,.19), transparent 35%),
+    radial-gradient(ellipse at 0% 45%, rgba(202,157,65,.09), transparent 35%),
+    linear-gradient(160deg,#080D1C,#070B18 65%,#0A1021);
+  min-height: 100vh;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+
+#app {
+  min-height: 100vh;
+  padding-bottom: 90px;
+}
+
+.topbar {
+  height: 70px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  background: rgba(7,11,24,.82);
+  backdrop-filter: blur(18px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.brand {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 1.8px;
+}
+
+.brandmark {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #17120A;
+  font-size: 13px;
+  font-weight: 1000;
+  letter-spacing: -1px;
+  background: linear-gradient(135deg,#FFF0B0,#D7A83F 55%,#8C5D12);
+  box-shadow: 0 0 24px rgba(230,189,98,.19);
+}
+
+.gold { color: var(--gold); }
+
+.ghost {
+  border: 1px solid var(--line);
+  color: #DCE4F5;
+  background: #111A2C;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+main {
+  width: min(100% - 32px, 580px);
+  margin: 0 auto;
+  padding: 25px 0 30px;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 25px 22px;
+  border-radius: 25px;
+  border: 1px solid rgba(230,189,98,.2);
+  background: linear-gradient(135deg,rgba(32,48,79,.97),rgba(13,20,38,.97));
+  box-shadow: 0 18px 50px rgba(0,0,0,.22);
+}
+
+.hero:before {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 50%;
+  right: -90px;
+  top: -115px;
+  border: 1px solid rgba(230,189,98,.22);
+  box-shadow: 0 0 0 20px rgba(230,189,98,.025),0 0 0 42px rgba(230,189,98,.02);
+}
+
+.eyebrow {
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(28px,8vw,40px);
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+  margin: 13px 0 12px;
+}
+
+h2 {
+  font-size: 22px;
+  letter-spacing: -.5px;
+  margin: 0 0 8px;
+}
+
+h3 {
+  font-size: 16px;
+  margin: 0 0 7px;
+}
+
+p {
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.hero p {
+  max-width: 390px;
+  font-size: 14px;
+}
+
+.section { margin-top: 27px; }
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 13px;
+}
+
+.section-head small { color: var(--muted); }
+
+.service-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+}
+
+.service-card {
+  text-align: left;
+  padding: 19px 16px;
+  min-height: 150px;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(145deg,#17243E,#10182A);
+  box-shadow: 0 12px 28px rgba(0,0,0,.13);
+}
+
+.service-card:active { transform: scale(.98); }
+
+.service-icon {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 22px;
+  margin-bottom: 17px;
+  background: linear-gradient(135deg,rgba(230,189,98,.22),rgba(71,123,255,.16));
+  border: 1px solid rgba(230,189,98,.2);
+}
+
+.service-card strong {
+  display: block;
+  font-size: 16px;
+}
+
+.service-card small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.card {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: linear-gradient(145deg,rgba(20,31,53,.96),rgba(13,20,36,.96));
+}
+
+.auth-wrap {
+  max-width: 430px;
+  margin: 22px auto;
+}
+
+.auth-card { padding: 25px 21px; }
+
+.field { margin-top: 17px; }
+
+label {
+  display: block;
+  color: #DCE4F5;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  min-height: 49px;
+  border-radius: 12px;
+  padding: 0 14px;
+  color: white;
+  background: #0A1223;
+  border: 1px solid rgba(255,255,255,.12);
+  outline: none;
+}
+
+input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgba(71,123,255,.13);
+}
+
+.primary {
+  border: 0;
+  width: 100%;
+  min-height: 51px;
+  border-radius: 13px;
+  margin-top: 20px;
+  color: #101522;
+  font-weight: 900;
+  letter-spacing: .2px;
+  background: linear-gradient(110deg,#F6D98A,#D5A641);
+  box-shadow: 0 9px 24px rgba(214,166,65,.17);
+}
+
+.primary:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.secondary {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  margin-top: 11px;
+  color: white;
+  background: #17233B;
+  font-weight: 700;
+}
+
+.text-link {
+  color: var(--gold);
+  font-size: 13px;
+  display: inline-block;
+  margin-top: 17px;
+}
+
+.note {
+  font-size: 12px;
+  margin-top: 14px;
+}
+
+.error {
+  color: #FF9A9A;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.success {
+  color: #83E0B3;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.pin-dots {
+  display: flex;
+  gap: 13px;
+  justify-content: center;
+  margin: 25px 0;
+}
+
+.pin-dot {
+  width: 13px;
+  height: 13px;
+  border: 1px solid #7E8BA5;
+  border-radius: 50%;
+}
+
+.pin-dot.filled {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 12px rgba(230,189,98,.35);
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 10px;
+  max-width: 310px;
+  margin: 0 auto;
+}
+
+.pin-key {
+  height: 58px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: #17233B;
+  color: white;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.pin-key:active { background: #26385C; }
+
+.pin-key.alt {
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.status {
+  padding: 13px 15px;
+  border-radius: 13px;
+  margin-top: 15px;
+  background: rgba(71,123,255,.09);
+  border: 1px solid rgba(71,123,255,.18);
+  color: #C5D4F5;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.coming {
+  padding: 24px 18px;
+  border: 1px solid rgba(230,189,98,.2);
+  border-radius: 19px;
+  text-align: center;
+  background: linear-gradient(145deg,#17243D,#10182A);
+}
+
+.coming .symbol {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.coming strong {
+  display: block;
+  margin-bottom: 7px;
+}
+
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.list-row:last-child { border-bottom: 0; }
+
+.pill {
+  font-size: 10px;
+  border-radius: 30px;
+  padding: 6px 9px;
+  background: rgba(230,189,98,.12);
+  color: var(--gold);
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  display: flex;
+  justify-content: space-around;
+  gap: 3px;
+  background: rgba(9,15,29,.96);
+  border-top: 1px solid var(--line);
+  backdrop-filter: blur(18px);
+}
+
+.nav-item {
+  border: 0;
+  background: none;
+  color: #8290AA;
+  font-size: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 54px;
+}
+
+.nav-item span {
+  font-size: 21px;
+  line-height: 24px;
+}
+
+.nav-item.active { color: var(--gold); }
+
+.loading {
+  text-align: center;
+  padding: 70px 15px;
+  color: var(--muted);
+}
+
+.loader {
+  display: inline-block;
+  width: 27px;
+  height: 27px;
+  border: 3px solid #273653;
+  border-top-color: var(--gold);
+  border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.toast {
+  position: fixed;
+  z-index: 20;
+  bottom: 100px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 17px;
+  background: #202D46;
+  color: white;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  font-size: 13px;
+  opacity: 0;
+  pointer-events: none;
+  transition: .2s;
+  width: max-content;
+  max-width: 90%;
+}
+
+.toast.show { opacity: 1; }
+.muted { color: var(--muted); font-size: 13px; }
+
+@media(min-width:650px) {
+  main { padding-top: 35px; }
+  .hero { padding: 34px; }
+}
+`;
+
+const clientScript = `
+(function(){
+  const SUPABASE_URL = "${SUPABASE_URL}";
+  const SUPABASE_KEY = "${SUPABASE_KEY}";
+
+  const client = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+  );
+
+  const screen = document.getElementById("screen");
+  const nav = document.getElementById("bottomNav");
+
+  let currentUser = null;
+  let currentSession = null;
+  let pinDigits = "";
+  let pinMode = "";
+  let currentPage = "home";
+
+  const escapeHtml = function(value) {
+    return String(value || "").replace(/[&<>"']/g,function(c) {
+      return {
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#39;"
+      }[c];
+    });
+  };
+
+  function toast(message) {
+    const el = document.getElementById("toast");
+    el.textContent = message;
+    el.classList.add("show");
+
+    setTimeout(function() {
+      el.classList.remove("show");
+    },2800);
+  }
+
+  function api(path, body) {
+    return fetch(path,{
+      method: body ? "POST" : "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + currentSession.access_token
+      },
+      body: body ? JSON.stringify(body) : undefined
+    }).then(async function(response) {
+      const data = await response.json().catch(function() {
+        return {};
+      });
+
+      if (!response.ok) {
+        throw new Error(data.error || "Request failed.");
+      }
+
+      return data;
+    });
+  }
+
+  function setNav(active) {
+    nav.hidden = false;
+
+    document.querySelectorAll(".nav-item").forEach(function(button) {
+      button.classList.toggle(
+        "active",
+        button.dataset.go === active
+      );
+    });
+  }
+
+  function hideNav() {
+    nav.hidden = true;
+  }
+
+  function authPage(mode) {
+    hideNav();
+
+    const register = mode === "register";
+
+    screen.innerHTML =
+      '<div class="auth-wrap">' +
+        '<div class="hero">' +
+          '<div class="eyebrow">SMART DIGITAL SERVICES</div>' +
+          '<h1>' +
+            (register ? "Create your account." : "Welcome back.") +
+          '</h1>' +
+          '<p>Secure access to your QuickMax digital services.</p>' +
+        '</div>' +
+
+        '<div class="card auth-card" style="margin-top:15px">' +
+          '<h2>' + (register ? "Create account" : "Sign in") + '</h2>' +
+
+          (register
+            ? '<div class="field">' +
+                '<label>Full name</label>' +
+                '<input id="fullName" autocomplete="name" placeholder="Your full name">' +
+              '</div>'
+            : '') +
+
+          '<div class="field">' +
+            '<label>Email address</label>' +
+            '<input id="email" type="email" autocomplete="email" placeholder="you@example.com">' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label>Password</label>' +
+            '<input id="password" type="password" autocomplete="' +
+              (register ? "new-password" : "current-password") +
+              '" placeholder="Enter your password">' +
+          '</div>' +
+
+          '<div id="authMessage"></div>' +
+
+          '<button class="primary" id="authSubmit">' +
+            (register ? "CREATE ACCOUNT" : "SIGN IN") +
+          '</button>' +
+
+          '<button class="secondary" id="switchAuth">' +
+            (register
+              ? "I already have an account"
+              : "Create a new account") +
+          '</button>' +
+
+          '<a href="#" class="text-link" id="forgotLink">Forgot password?</a>' +
+
+          '<p class="note">Your account is protected. Never share your password or app PIN.</p>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("authSubmit").onclick = async function() {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("authMessage");
+      const button = document.getElementById("authSubmit");
+
+      if (!email || !password) {
+        message.innerHTML =
+          '<div class="error">Enter your email and password.</div>';
+        return;
+      }
+
+      button.disabled = true;
+
+      try {
+        if (register) {
+          const name = document.getElementById("fullName").value.trim();
+
+          if (!name) {
+            throw new Error("Enter your full name.");
+          }
+
+          const result = await client.auth.signUp({
+            email: email,
+            password: password,
+            options: {
+              data: {
+                full_name: name,
+                requested_role: "customer"
+              }
+            }
+          });
+
+          if (result.error) throw result.error;
+
+          if (result.data.session) {
+            currentSession = result.data.session;
+            currentUser = result.data.user;
+            await enterApp();
+          } else {
+            message.innerHTML =
+              '<div class="success">Account created. Check your email to verify your account, then sign in.</div>';
+          }
+        } else {
+          const result = await client.auth.signInWithPassword({
+            email: email,
+            password: password
+          });
+
+          if (result.error) throw result.error;
+
+          currentSession = result.data.session;
+          currentUser = result.data.user;
+
+          await enterApp();
+        }
+      } catch(error) {
+        message.innerHTML =
+          '<div class="error">' + escapeHtml(error.message) + '</div>';
+      } finally {
+        button.disabled = false;
+      }
+    };
+
+    document.getElementById("switchAuth").onclick = function() {
+      authPage(register ? "login" : "register");
+    };
+
+    document.getElementById("forgotLink").onclick = function(event) {
+      event.preventDefault();
+      forgotPage();
+    };
+  }
+
+  function forgotPage() {
+    hideNav();
+
+    screen.innerHTML =
+      '<div class="auth-wrap">' +
+        '<div class="card auth-card">' +
+          '<div class="eyebrow">ACCOUNT RECOVERY</div>' +
+          '<h2 style="margin-top:12px">Reset your password</h2>' +
+          '<p>We will send a recovery link to your email address.</p>' +
+
+          '<div class="field">' +
+            '<label>Email address</label>' +
+            '<input id="resetEmail" type="email" placeholder="you@example.com">' +
+          '</div>' +
+
+          '<div id="resetMessage"></div>' +
+          '<button class="primary" id="sendReset">SEND RESET LINK</button>' +
+          '<button class="secondary" id="backLogin">Back to sign in</button>' +
+        '</div>' +
+      '</div>';
+
+    document.getElementById("sendReset").onclick = async function() {
+      const email = document.getElementById("resetEmail").value.trim();
+      const message = document.getElementById("resetMessage");
+
+      if (!email) {
+        message.innerHTML =
+          '<div class="error">Enter your email address.</div>';
+        return;
+      }
+
+      const result = await client.auth.resetPasswordForEmail(
+        email,
+        { redirectTo: location.origin + "/reset-password" }
+      );
+
+      message.innerHTML = result.error
+        ? '<div class="error">' + escapeHtml(result.error.message) + '</div>'
+        : '<div class="success">If the address is registered, a password reset email will be sent.</div>';
+    };
+
+    document.getElementById("backLogin").onclick = function() {
+      authPage("login");
+    };
+  }
+
+  async function enterApp() {
+    if (!currentSession || !currentUser) {
+      authPage("login");
+      return;
+    }
+
+    try {
+      const status = await api("/api/pin/status");
+
+      if (status.admin) {
+        homePage();
+        return;
+      }
+
+      if (!status.hasPin) {
+        pinScreen("setup");
+      } else {
+        pinScreen("unlock");
+      }
+    } catch(error) {
+      screen.innerHTML =
+        '<div class="card">' +
+          '<h2>Security check unavailable</h2>' +
+          '<p>' + escapeHtml(error.message) + '</p>' +
+          '<button class="primary" id="retrySecurity">TRY AGAIN</button>' +
+        '</div>';
+
+      document.getElementById("retrySecurity").onclick = enterApp;
+    }
+  }
+
+  function pinScreen(mode) {
+    hideNav();
+
+    pinMode = mode;
+    pinDigits = "";
+
+    const setup = mode === "setup";
+
+    screen.innerHTML =
+      '<div class="auth-wrap">' +
+        '<div class="hero">' +
+          '<div class="eyebrow">QUICKMAX SECURITY</div>' +
+          '<h1>' + (setup ? "Create your app PIN." : "Welcome back.") + '</h1>' +
+          '<p>' +
+            (setup
+              ? "Create a private four-digit PIN to protect access to your QuickMax app."
+              : "Enter your four-digit app PIN to unlock your account.") +
+          '</p>' +
+        '</div>' +
+
+        '<div class="card" style="margin-top:15px;text-align:center">' +
+          '<h2>' + (setup ? "Set your four-digit PIN" : "Enter your PIN") + '</h2>' +
+          '<p class="muted">This is separate from your password and mobile money PIN.</p>' +
+
+          '<div class="pin-dots" id="pinDots">' +
+            '<i class="pin-dot"></i>' +
+            '<i class="pin-dot"></i>' +
+            '<i class="pin-dot"></i>' +
+            '<i class="pin-dot"></i>' +
+          '</div>' +
+
+          '<div class="pin-pad" id="pinPad">' +
+            '<button class="pin-key" data-num="1">1</button>' +
+            '<button class="pin-key" data-num="2">2</button>' +
+            '<button class="pin-key" data-num="3">3</button>' +
+            '<button class="pin-key" data-num="4">4</button>' +
+            '<button class="pin-key" data-num="5">5</button>' +
+            '<button class="pin-key" data-num="6">6</button>' +
+            '<button class="pin-key" data-num="7">7</button>' +
+            '<button class="pin-key" data-num="8">8</button>' +
+            '<button class="pin-key" data-num="9">9</button>' +
+            '<button class="pin-key alt" data-action="clear">CLEAR</button>' +
+            '<button class="pin-key" data-num="0">0</button>' +
+            '<button class="pin-key alt" data-action="back">DELETE</button>' +
+          '</div>' +
+
+          '<div id="pinMessage"></div>' +
+
+          (setup ? '' : '<button class="secondary" id="signOutBtn">Sign out</button>') +
+        '</div>' +
+      '</div>';
+
+    document.querySelectorAll(".pin-key").forEach(function(key) {
+      key.onclick = function() {
+        if (key.dataset.num) {
+          if (pinDigits.length < 4) {
+            pinDigits += key.dataset.num;
+          }
+        } else if (key.dataset.action === "clear") {
+          pinDigits = "";
+        } else if (key.dataset.action === "back") {
+          pinDigits = pinDigits.slice(0,-1);
+        }
+
+        updatePinDots();
+
+        if (pinDigits.length === 4) {
+          submitPin();
+        }
+      };
+    });
+
+    const signOut = document.getElementById("signOutBtn");
+
+    if (signOut) {
+      signOut.onclick = async function() {
+        await client.auth.signOut();
+        location.href = "/";
+      };
+    }
+  }
+
+  function updatePinDots() {
+    document.querySelectorAll(".pin-dot").forEach(function(dot,index) {
+      dot.classList.toggle("filled",index < pinDigits.length);
+    });
+  }
+
+  async function submitPin() {
+    const message = document.getElementById("pinMessage");
+
+    document.querySelectorAll(".pin-key").forEach(function(key) {
+      key.disabled = true;
+    });
+
+    try {
+      if (pinMode === "setup") {
+        await api("/api/pin/set",{pin:pinDigits});
+        toast("Your app PIN has been created.");
+        homePage();
+      } else {
+        await api("/api/pin/verify",{pin:pinDigits});
+        homePage();
+      }
+    } catch(error) {
+      message.innerHTML =
+        '<div class="error">' + escapeHtml(error.message) + '</div>';
+
+      pinDigits = "";
+      updatePinDots();
+
+      document.querySelectorAll(".pin-key").forEach(function(key) {
+        key.disabled = false;
+      });
+    }
+  }
+
+  function homePage() {
+    currentPage = "home";
+    setNav("home");
+
+    screen.innerHTML =
+      '<div class="hero">' +
+        '<div class="eyebrow">SMART DIGITAL SERVICES. GLOBAL STANDARD.</div>' +
+        '<h1>Everything digital.<br><span class="gold">One QuickMax.</span></h1>' +
+        '<p>Welcome to a smarter way to access airtime and data services.</p>' +
+      '</div>' +
+
+      '<section class="section">' +
+        '<div class="section-head">' +
+          '<h2>Quick services</h2>' +
+          '<small>Choose a service</small>' +
+        '</div>' +
+
+        '<div class="service-grid">' +
+          '<button class="service-card" data-page="airtime">' +
+            '<span class="service-icon">◉</span>' +
+            '<strong>Buy Airtime</strong>' +
+            '<small>Top up any recipient number</small>' +
+          '</button>' +
+
+          '<button class="service-card" data-page="data">' +
+            '<span class="service-icon">▤</span>' +
+            '<strong>Buy Data</strong>' +
+            '<small>Choose a data package</small>' +
+          '</button>' +
+        '</div>' +
+      '</section>' +
+
+      '<section class="section">' +
+        '<div class="card">' +
+          '<div class="eyebrow">QUICKMAX EXPERIENCE</div>' +
+          '<h2 style="margin-top:9px">Secure. Simple. Connected.</h2>' +
+          '<p>We are preparing a reliable service experience with clear order tracking and secure payment processing.</p>' +
+          '<div class="status">Airtime and data purchasing will be enabled after our supplier and payment systems complete verification.</div>' +
+        '</div>' +
+      '</section>';
+
+    document.querySelectorAll("[data-page]").forEach(function(button) {
+      button.onclick = function() {
+        servicePage(button.dataset.page);
+      };
+    });
+  }
+
+  function servicePage(type) {
+    currentPage = type;
+    setNav(type);
+
+    const airtime = type === "airtime";
+
+    screen.innerHTML =
+      '<div class="section-head">' +
+        '<h2>' + (airtime ? "Buy Airtime" : "Buy Data") + '</h2>' +
+        '<span class="pill">Coming Soon</span>' +
+      '</div>' +
+
+      '<div class="coming">' +
+        '<div class="symbol">' + (airtime ? "◉" : "▤") + '</div>' +
+        '<strong>' +
+          (airtime
+            ? "Airtime purchases are being prepared"
+            : "Data bundles are being prepared") +
+        '</strong>' +
+        '<p>QuickMax is completing supplier integration and secure Ghana MoMo payment verification. Purchases are not available yet.</p>' +
+      '</div>' +
+
+      '<section class="section card">' +
+        '<h3>Supported networks</h3>' +
+        '<div class="list-row"><span>MTN Ghana</span><span class="pill">Planned</span></div>' +
+        '<div class="list-row"><span>Telecel Ghana</span><span class="pill">Planned</span></div>' +
+        '<div class="list-row"><span>AT Ghana</span><span class="pill">Planned</span></div>' +
+        '<p class="note">When purchasing is activated, you will enter the recipient phone number, confirm it, and pay through the supported checkout. No customer wallet is required.</p>' +
+      '</section>';
+  }
+
+  async function ordersPage() {
+    currentPage = "orders";
+    setNav("orders");
+
+    screen.innerHTML =
+      '<div class="loading"><span class="loader"></span><p>Loading your orders…</p></div>';
+
+    const result = await client
+      .from("orders")
+      .select("*")
+      .eq("user_id",currentUser.id)
+      .order("created_at",{ascending:false})
+      .limit(30);
+
+    if (result.error) {
+      screen.innerHTML =
+        '<div class="card"><h2>Order history</h2><p>Order history is not available right now.</p></div>';
+      return;
+    }
+
+    const rows = result.data || [];
+
+    screen.innerHTML =
+      '<h2>Order history</h2>' +
+      '<p class="muted">Your recent QuickMax orders.</p>' +
+      '<div class="card" style="margin-top:16px">' +
+
+      (rows.length
+        ? rows.map(function(row) {
+            return (
+              '<div class="list-row">' +
+                '<div>' +
+                  '<strong>' +
+                    escapeHtml(row.service_type || row.type || "Service order") +
+                  '</strong>' +
+                  '<div class="muted">' +
+                    escapeHtml(row.created_at || "") +
+                  '</div>' +
+                '</div>' +
+                '<span class="pill">' +
+                  escapeHtml(row.status || "Pending") +
+                '</span>' +
+              '</div>'
+            );
+          }).join("")
+        : "<p>No orders found yet.</p>") +
+
+      '</div>';
+  }
+
+  function profilePage() {
+    currentPage = "profile";
+    setNav("profile");
+
+    screen.innerHTML =
+      '<h2>Your account</h2>' +
+      '<p class="muted">Manage your QuickMax account access.</p>' +
+
+      '<div class="card" style="margin-top:16px">' +
+        '<div class="list-row">' +
+          '<span class="muted">Email</span>' +
+          '<strong>' + escapeHtml(currentUser.email) + '</strong>' +
+        '</div>' +
+
+        '<div class="list-row">' +
+          '<span class="muted">Account type</span>' +
+          '<strong>Customer</strong>' +
+        '</div>' +
+
+        '<button class="secondary" id="logout">Sign out</button>' +
+      '</div>' +
+
+      '<p class="note">For account security, sign out when using a shared device.</p>';
+
+    document.getElementById("logout").onclick = async function() {
+      await client.auth.signOut();
+      currentUser = null;
+      currentSession = null;
+      authPage("login");
+    };
+  }
+
+  document.querySelectorAll(".nav-item").forEach(function(button) {
+    button.addEventListener("click",function() {
+      const page = button.dataset.go;
+
+      if (page === "home") homePage();
+
+      if (page === "airtime" || page === "data") {
+        servicePage(page);
+      }
+
+      if (page === "orders") ordersPage();
+
+      if (page === "profile") profilePage();
+    });
+  });
+
+  document.getElementById("accountBtn").onclick = function() {
+    if (currentUser) {
+      profilePage();
+    } else {
+      authPage("login");
+    }
+  };
+
+  async function init() {
+    const result = await client.auth.getSession();
+
+    currentSession = result.data.session;
+    currentUser = currentSession ? currentSession.user : null;
+
+    client.auth.onAuthStateChange(function(event,session) {
+      currentSession = session;
+      currentUser = session ? session.user : null;
+
+      if (event === "SIGNED_OUT") {
+        authPage("login");
+      }
+    });
+
+    if (location.pathname === "/reset-password") {
+      if (!currentSession) {
+        screen.innerHTML =
+          '<div class="card"><h2>Reset link required</h2>' +
+          '<p>Open the password reset link sent to your email.</p></div>';
+        return;
+      }
+
+      screen.innerHTML =
+        '<div class="auth-wrap">' +
+          '<div class="card auth-card">' +
+            '<h2>Choose a new password</h2>' +
+            '<div class="field">' +
+              '<label>New password</label>' +
+              '<input id="newPassword" type="password" autocomplete="new-password">' +
+            '</div>' +
+            '<div id="passwordMessage"></div>' +
+            '<button class="primary" id="savePassword">UPDATE PASSWORD</button>' +
+          '</div>' +
+        '</div>';
+
+      document.getElementById("savePassword").onclick = async function() {
+        const password = document.getElementById("newPassword").value;
+
+        if (!password || password.length < 8) {
+          document.getElementById("passwordMessage").innerHTML =
+            '<div class="error">Use a password with at least eight characters.</div>';
+          return;
+        }
+
+        const update = await client.auth.updateUser({
+          password: password
+        });
+
+        document.getElementById("passwordMessage").innerHTML =
+          update.error
+            ? '<div class="error">' + escapeHtml(update.error.message) + '</div>'
+            : '<div class="success">Password updated successfully. You can continue using QuickMax.</div>';
+      };
+
+      return;
+    }
+
+    if (!currentUser) {
+      authPage("login");
+      return;
+    }
+
+    await enterApp();
+  }
+
+  init();
+})();
+`;

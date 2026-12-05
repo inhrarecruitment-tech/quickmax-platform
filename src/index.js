@@ -369,7 +369,7 @@ document.getElementById("registerBtn").addEventListener("click", async () => {
 
   message.textContent = error
     ? error.message
-    : "Registration submitted! Check your email for confirmation.";
+    : "QuickMax Account created successfully!!! You can sign in.";
 });
 
 document.getElementById("loginBtn").addEventListener("click", async () => {

@@ -857,7 +857,7 @@ window.addEventListener("load", () => {
       splash.style.opacity = "0";
       setTimeout(() => splash.remove(), 650);
     }
-  }, 900);
+  }, 4000);
 });
 
 restoreSession();

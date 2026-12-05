@@ -316,25 +316,8 @@ init();
   let installPrompt = null;
 
   const style = document.createElement("style");
-  style.textContent = `
-    #quickmaxInstall {
-      position: fixed;
-      bottom: 88px;
-      right: 16px;
-      z-index: 9999;
-      border: 1px solid #ffe5a0;
-      border-radius: 30px;
-      padding: 13px 19px;
-      background: linear-gradient(110deg,#ffe5a0,#d39a37);
-      color: #071321;
-      font-weight: 900;
-      font-size: 12px;
-      letter-spacing: .5px;
-      box-shadow: 0 8px 28px #0008;
-      cursor: pointer;
-    }
-  `;
-  document.head.appendChild(style);
+style.textContent = "#quickmaxInstall{position:fixed;bottom:88px;right:16px;z-index:9999;border:1px solid #ffe5a0;border-radius:30px;padding:13px 19px;background:linear-gradient(110deg,#ffe5a0,#d39a37);color:#071321;font-weight:900;font-size:12px;letter-spacing:.5px;box-shadow:0 8px 28px #0008;cursor:pointer;}";
+document.head.appendChild(style);
 
   const button = document.createElement("button");
   button.id = "quickmaxInstall";
@@ -381,56 +364,3 @@ init();
 </script>
 </body></html>`;
 }
-
-(() => {
-  function cleanPin(value) {
-    return Array.from(String(value || "").normalize("NFKC"), ch => {
-      const code = ch.codePointAt(0);
-
-      if (code >= 0x0660 && code <= 0x0669) return String(code - 0x0660);
-      if (code >= 0x06F0 && code <= 0x06F9) return String(code - 0x06F0);
-
-      return ch;
-    }).join("").replace(/[^0-9]/g, "").slice(0, 4);
-  }
-
-  $("pinInput").addEventListener("input", () => {
-    $("pinInput").value = cleanPin($("pinInput").value);
-  });
-
-  $("pinBtn").onclick = async () => {
-    const pin = cleanPin($("pinInput").value);
-    $("pinInput").value = pin;
-
-    if (pin.length !== 4) {
-      notice("pinNotice", "Enter exactly four digits.", "error");
-      return;
-    }
-
-    try {
-      setBusy("pinBtn", true, "Please wait...");
-
-      if (pinMode === "set") {
-        await api("/api/pin/set", {
-          method: "POST",
-          body: JSON.stringify({ pin })
-        });
-      } else {
-        await api("/api/pin/verify", {
-          method: "POST",
-          body: JSON.stringify({ pin })
-        });
-      }
-
-      showApp();
-    } catch (e) {
-      notice("pinNotice", e.message, "error");
-    } finally {
-      setBusy(
-        "pinBtn",
-        false,
-        pinMode === "set" ? "Set my PIN" : "Unlock app"
-      );
-    }
-  };
-})();

@@ -64,10 +64,176 @@ export default {
     if (path === "/manifest.webmanifest") return new Response(JSON.stringify({ name: "QuickMax", short_name: "QuickMax", start_url: "/", display: "standalone", background_color: "#08152e", theme_color: "#08152e", icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any maskable" }] }), { headers: { "content-type": "application/manifest+json" } });
     if (path === "/sw.js") return new Response(`self.addEventListener('install',e=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));`, { headers: { "content-type": "application/javascript" } });
 
-    if (path === "/") {
-      const body = `${header}<main><section class="hero"><div class="wrap hero-grid"><div><div class="eyebrow"><i></i> Your digital world, made simpler</div><h1>One smart place for <em>everyday</em> digital services.</h1><p class="hero-copy">Welcome to QuickMax. Enjoy a simpler way to access digital services, manage your transactions and grow your reseller business — all from one secure platform.</p><div class="hero-buttons"><a class="btn btn-blue" href="/register">Create your free account&nbsp; →</a><a class="btn btn-outline" href="/reseller-apply">Become a reseller</a></div><div class="trustline"><span><b class="check">✓</b> Simple account management</span><span><b class="check">✓</b> Clear transaction history</span><span><b class="check">✓</b> Built for mobile</span></div></div><div class="mock"><div class="mock-inner"><div class="mock-head"><span>QUICKMAX OVERVIEW</span><span class="avatar">Q</span></div><div class="balance"><small>Simple, secure checkout</small><strong>Pay per order</strong><div class="balance-foot"><span>Ghana Mobile Money</span><span>MTN · Telecel · AT</span></div></div><div class="quickgrid"><div class="quick"><b>↗</b>Airtime</div><div class="quick"><b>▥</b>Data</div><div class="quick"><b>▤</b>Orders</div><div class="quick"><b>＋</b>More</div></div><div style="font:800 12px Manrope;margin-top:20px">Recent activity</div><div class="mock-row"><span>◉ &nbsp;Account created</span><b>Ready</b></div><div class="mock-row"><span>▤ &nbsp;Transactions</span><span style="color:#8793a8">View history</span></div></div></div></div></section><section class="section" id="services"><div class="wrap"><div class="section-head"><div class="kicker">QuickMax services</div><h2>Everything you need, in one place</h2><p>A clean, convenient platform designed to make everyday digital services easier to access and manage.</p></div><div class="service-grid"><article class="service"><div class="service-icon">▥</div><h3>Airtime & data</h3><p>Access mobile top-up services through a simple, organised experience.</p></article><article class="service"><div class="service-icon">₵</div><h3>Direct MoMo payments</h3><p>Pay securely for each order using Ghana Mobile Money. No customer wallet or deposits.</p></article><article class="service"><div class="service-icon">▤</div><h3>Order tracking</h3><p>Review your orders and follow their progress from your account.</p></article><article class="service"><div class="service-icon">↗</div><h3>Reseller opportunities</h3><p>Apply to become a reseller and monitor your business performance.</p></article><article class="service"><div class="service-icon">₵</div><h3>Payment history</h3><p>Find your payment records and keep your transactions organised.</p></article><article class="service"><div class="service-icon">♧</div><h3>Account support</h3><p>Manage your profile and find the information you need.</p></article></div></div></section><section class="network-band" id="networks"><div class="wrap network-row"><strong>Designed for Ghana's mobile networks</strong><span class="network-pill">MTN Ghana</span><span class="network-pill">Telecel Ghana</span><span class="network-pill">AT Ghana</span></div></section><section class="section" id="about"><div class="wrap"><div class="promo"><div><h2>Build more with QuickMax.</h2><p>Join the platform, explore the services and discover the reseller experience.</p></div><a class="btn btn-blue" href="/reseller-apply">Explore reseller programme&nbsp; →</a></div></div></section></main><footer class="footer"><div class="wrap"><div class="footer-row"><div>${brand}<p style="max-width:300px;line-height:1.7">A smarter home for digital services and reseller opportunities.</p></div><div><b style="color:white">Explore</b><p style="margin-top:13px;line-height:2.1"><a href="/#services">Services</a><br><a href="/register">Create account</a><br><a href="/login">Sign in</a></p></div><div><b style="color:white">Resellers</b><p style="margin-top:13px;line-height:2.1"><a href="/reseller-apply">Apply to join</a></p></div></div><small>© ${new Date().getFullYear()} QuickMax. All rights reserved.</small></div></footer>`;
-      return new Response(page("Smarter digital services", body), { headers: { "content-type": "text/html;charset=UTF-8" } });
+    
+if (path === "/") {
+  const body = `${header}
+  <style>
+    .qm-home{background:#071329;color:#f7f9ff;overflow:hidden}
+    .qm-home *{box-sizing:border-box}
+    .qm-wrap{width:min(1160px,92%);margin:auto}
+    .qm-hero{padding:85px 0 75px;background:radial-gradient(ellipse at 80% 20%,#183c78 0%,transparent 42%),linear-gradient(135deg,#071329,#0b1c39)}
+    .qm-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:55px;align-items:center}
+    .qm-tag{display:inline-flex;align-items:center;gap:9px;border:1px solid #bd9b52;border-radius:30px;padding:9px 15px;color:#e8ca82;font-size:12px;font-weight:800;letter-spacing:1px}
+    .qm-dot{width:8px;height:8px;background:#e8bd63;border-radius:50%;box-shadow:0 0 12px #e8bd63}
+    .qm-hero h1{font-size:clamp(40px,5.5vw,65px);line-height:1.08;letter-spacing:-2px;margin:24px 0;font-weight:900}
+    .qm-hero h1 em{font-style:normal;color:#e8bd63}
+    .qm-copy{font-size:16px;line-height:1.85;color:#b8c6dc;max-width:550px}
+    .qm-actions{display:flex;gap:13px;flex-wrap:wrap;margin-top:30px}
+    .qm-btn{display:inline-flex;align-items:center;justify-content:center;padding:15px 23px;border-radius:12px;text-decoration:none;font-weight:850;font-size:14px;transition:.2s}
+    .qm-primary{background:linear-gradient(135deg,#f0cf82,#c99b43);color:#101b30;box-shadow:0 9px 28px #c99b4330}
+    .qm-secondary{border:1px solid #526782;color:#fff;background:#ffffff08}
+    .qm-btn:hover{transform:translateY(-3px)}
+    .qm-trust{display:flex;flex-wrap:wrap;gap:18px;margin-top:30px;color:#aebdd1;font-size:12px}
+    .qm-trust b{color:#e8bd63;margin-right:5px}
+    .qm-preview{padding:13px;border:1px solid #496084;border-radius:25px;background:linear-gradient(145deg,#18345d,#0a1830);box-shadow:0 25px 75px #0008;transform:rotate(1deg)}
+    .qm-screen{background:#f7f9fd;color:#13213a;border-radius:17px;padding:23px}
+    .qm-screen-top{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:900;letter-spacing:1px}
+    .qm-mark{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#f3d48c,#c99b43);color:#101b30;font-weight:1000;font-size:17px}
+    .qm-welcome{margin-top:24px;font-size:13px;color:#748198}
+    .qm-screen h3{margin:6px 0 17px;font-size:24px;color:#12203a}
+    .qm-payment{background:linear-gradient(125deg,#10284d,#1e4c87);padding:20px;border-radius:16px;color:white}
+    .qm-payment small{color:#c3d5ed}
+    .qm-payment strong{display:block;font-size:26px;margin:9px 0}
+    .qm-payment span{font-size:11px;color:#d0dbee}
+    .qm-shortcuts{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;margin-top:17px}
+    .qm-shortcut{background:#edf2fa;border:1px solid #e1e8f2;border-radius:13px;padding:16px 12px;font-size:13px;font-weight:850}
+    .qm-shortcut b{display:block;color:#bd9142;font-size:22px;margin-bottom:7px}
+    .qm-activity{margin-top:21px;font-size:13px;font-weight:900}
+    .qm-row{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #e9edf3;font-size:12px;color:#65748b}
+    .qm-row b{color:#17865e}
+    .qm-section{padding:78px 0;background:#f7f9fd;color:#13213a}
+    .qm-heading{text-align:center;max-width:690px;margin:0 auto 38px}
+    .qm-kicker{color:#a77b2d;font-size:12px;font-weight:900;letter-spacing:2px;text-transform:uppercase}
+    .qm-heading h2{font-size:clamp(29px,4vw,42px);margin:12px 0;font-weight:900;letter-spacing:-1px}
+    .qm-heading p{color:#738096;line-height:1.8}
+    .qm-services{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .qm-service{background:white;border:1px solid #e7ebf2;border-radius:18px;padding:25px;box-shadow:0 10px 30px #152d4b08;transition:.2s}
+    .qm-service:hover{transform:translateY(-5px);box-shadow:0 15px 35px #152d4b16}
+    .qm-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#fff5df;color:#a77b2d;font-size:23px;font-weight:900}
+    .qm-service h3{margin:17px 0 9px;font-size:17px}
+    .qm-service p{margin:0;color:#748198;font-size:13px;line-height:1.8}
+    .qm-networks{padding:28px 0;background:#0d2141;color:white}
+    .qm-network-row{display:flex;align-items:center;justify-content:center;gap:15px;flex-wrap:wrap}
+    .qm-network-row strong{margin-right:10px}
+    .qm-pill{padding:10px 17px;border:1px solid #455b7b;border-radius:30px;color:#e7c77f;font-size:12px;font-weight:800}
+    .qm-promo{padding:42px;border-radius:23px;background:radial-gradient(circle at 90% 10%,#315a91,transparent 40%),linear-gradient(120deg,#102447,#09172e);color:white;display:flex;justify-content:space-between;align-items:center;gap:25px}
+    .qm-promo h2{font-size:30px;margin:0 0 10px}
+    .qm-promo p{color:#c1cee0;line-height:1.7;margin:0}
+    .qm-footer{background:#050e1e;color:#9eacc0;padding:42px 0 22px;font-size:13px}
+    .qm-footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:30px;margin-bottom:30px}
+    .qm-footer b{color:white}
+    .qm-footer a{color:#aebdd1;text-decoration:none}
+    .qm-footer a:hover{color:#e8bd63}
+    .qm-footer small{display:block;border-top:1px solid #263750;padding-top:20px}
+    @media(max-width:800px){
+      .qm-hero{padding:55px 0}
+      .qm-grid{grid-template-columns:1fr;gap:35px}
+      .qm-hero h1{font-size:43px}
+      .qm-preview{transform:none}
+      .qm-services{grid-template-columns:repeat(2,1fr)}
+      .qm-promo{display:block;padding:30px}
+      .qm-promo .qm-btn{margin-top:20px}
     }
+    @media(max-width:520px){
+      .qm-services{grid-template-columns:1fr}
+      .qm-hero h1{font-size:38px}
+      .qm-footer-grid{grid-template-columns:1fr 1fr}
+      .qm-footer-grid>div:first-child{grid-column:1/-1}
+      .qm-trust{gap:11px}
+    }
+  </style>
+  <div class="qm-home">
+    <section class="qm-hero">
+      <div class="qm-wrap qm-grid">
+        <div>
+          <div class="qm-tag"><i class="qm-dot"></i> THE SMARTER WAY TO CONNECT</div>
+          <h1>Your digital world.<br><em>One powerful</em><br>platform.</h1>
+          <p class="qm-copy">Welcome to QuickMax. Experience a smarter way to access airtime and data services, manage your transactions and grow your reseller business — all in one convenient platform.</p>
+          <div class="qm-actions">
+            <a class="qm-btn qm-primary" href="/register">Create your account&nbsp; →</a>
+            <a class="qm-btn qm-secondary" href="/reseller-apply">Become a reseller</a>
+          </div>
+          <div class="qm-trust">
+            <span><b>✓</b> Simple to use</span>
+            <span><b>✓</b> Direct MoMo payments</span>
+            <span><b>✓</b> Mobile friendly</span>
+          </div>
+        </div>
+        <div class="qm-preview">
+          <div class="qm-screen">
+            <div class="qm-screen-top">
+              <span>QUICKMAX</span>
+              <div class="qm-mark">QM</div>
+            </div>
+            <div class="qm-welcome">WELCOME TO YOUR DIGITAL HUB</div>
+            <h3>Everything starts here.</h3>
+            <div class="qm-payment">
+              <small>YOUR SIMPLE CHECKOUT</small>
+              <strong>Pay per order</strong>
+              <span>Ghana Mobile Money · MTN · Telecel · AT</span>
+            </div>
+            <div class="qm-shortcuts">
+              <div class="qm-shortcut"><b>↗</b>Buy Airtime</div>
+              <div class="qm-shortcut"><b>▥</b>Buy Data</div>
+              <div class="qm-shortcut"><b>▤</b>My Orders</div>
+              <div class="qm-shortcut"><b>＋</b>More Services</div>
+            </div>
+            <div class="qm-activity">YOUR QUICKMAX ACTIVITY</div>
+            <div class="qm-row"><span>Account access</span><b>Ready</b></div>
+            <div class="qm-row"><span>Order management</span><span>Available</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="qm-section" id="services">
+      <div class="qm-wrap">
+        <div class="qm-heading">
+          <div class="qm-kicker">The QuickMax experience</div>
+          <h2>Everything you need, beautifully connected.</h2>
+          <p>One organised platform for everyday mobile services, secure payments and business opportunities.</p>
+        </div>
+        <div class="qm-services">
+          <article class="qm-service"><div class="qm-icon">↗</div><h3>Airtime & Data</h3><p>Access mobile top-up services through a simple and convenient purchase experience.</p></article>
+          <article class="qm-service"><div class="qm-icon">₵</div><h3>Direct MoMo Payments</h3><p>Pay for each order using Ghana Mobile Money. No customer wallet or deposit required.</p></article>
+          <article class="qm-service"><div class="qm-icon">▤</div><h3>Order Tracking</h3><p>Review your orders and follow their progress from your account.</p></article>
+          <article class="qm-service"><div class="qm-icon">◇</div><h3>Reseller Opportunities</h3><p>Apply to become a reseller and grow your digital services business.</p></article>
+          <article class="qm-service"><div class="qm-icon">▣</div><h3>Payment History</h3><p>Keep your payment records and transaction activity organised.</p></article>
+          <article class="qm-service"><div class="qm-icon">♡</div><h3>Account Support</h3><p>Manage your profile and find the help and information you need.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="qm-networks" id="networks">
+      <div class="qm-wrap qm-network-row">
+        <strong>Made for Ghana's mobile networks</strong>
+        <span class="qm-pill">MTN Ghana</span>
+        <span class="qm-pill">Telecel Ghana</span>
+        <span class="qm-pill">AT Ghana</span>
+      </div>
+    </section>
+    <section class="qm-section" style="background:#fff" id="about">
+      <div class="qm-wrap">
+        <div class="qm-promo">
+          <div><h2>Grow with QuickMax.</h2><p>Join our platform and discover the reseller experience.<br>Build your business with a smarter digital services platform.</p></div>
+          <a class="qm-btn qm-primary" href="/reseller-apply">Explore reseller programme&nbsp; →</a>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer class="qm-footer">
+    <div class="qm-wrap">
+      <div class="qm-footer-grid">
+        <div>${brand}<p style="max-width:300px;line-height:1.8">Your smarter home for digital services and reseller opportunities.</p></div>
+        <div><b>Explore</b><p style="line-height:2.2"><a href="/#services">Services</a><br><a href="/register">Create account</a><br><a href="/login">Sign in</a></p></div>
+        <div><b>Resellers</b><p style="line-height:2.2"><a href="/reseller-apply">Apply to join</a></p></div>
+      </div>
+      <small>© ${new Date().getFullYear()} QuickMax. All rights reserved.</small>
+    </div>
+  </footer>`;
+  return new Response(page("QuickMax | Your Digital World", body), {
+    headers: { "content-type": "text/html;charset=UTF-8" }
+  });
+}
+
 
     if (path === "/register" || path === "/login") {
       const isReg = path === "/register";

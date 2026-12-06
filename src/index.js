@@ -23,7 +23,7 @@ export default {
       }
 if (path === "/api/paystack/status") {
   return json({
-    configured: Boolean(env.sk_test_d7e2e3361a05dd403c6500c393077daf202ff97b),
+    configured: Boolean(env.PAYSTACK_SECRET_KEY),
     provider: "Paystack"
   }, 200, request);
 }

@@ -21,6 +21,12 @@ export default {
       if (path === "/api/health") {
         return json({ ok: true, app: APP_NAME }, 200, request);
       }
+if (path === "/api/paystack/status") {
+  return json({
+    configured: Boolean(env.sk_test_d7e2e3361a05dd403c6500c393077daf202ff97b),
+    provider: "Paystack"
+  }, 200, request);
+}
 
       if (path === "/manifest.webmanifest") {
         return new Response(JSON.stringify({

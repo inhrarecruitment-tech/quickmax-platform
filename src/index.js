@@ -111,6 +111,91 @@ if (path === "/api/paystack/initialize" && request.method === "POST") {
     reference: result.data.reference
   }, 200, request);
 }
+
+if (path === "/api/paystack/verify" && request.method === "POST") {
+  if (!env.PAYSTACK_SECRET_KEY) {
+    return json({ error: "Paystack is not configured." }, 500, request);
+  }
+
+  const authHeader = request.headers.get("Authorization") || "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+
+  if (!token) {
+    return json({ error: "Please log in again." }, 401, request);
+  }
+
+  const userResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  if (!userResponse.ok) {
+    return json({ error: "Your login session is invalid." }, 401, request);
+  }
+
+  const user = await userResponse.json();
+
+  let details;
+  try {
+    details = await request.json();
+  } catch {
+    return json({ error: "Invalid verification request." }, 400, request);
+  }
+
+  const reference = String(details.reference || "").trim();
+
+  if (!reference || reference.length > 100) {
+    return json({ error: "Payment reference is missing." }, 400, request);
+  }
+
+  const paymentResponse = await fetch(
+    "https://api.paystack.co/transaction/verify/" +
+      encodeURIComponent(reference),
+    {
+      headers: {
+        "Authorization": "Bearer " + env.PAYSTACK_SECRET_KEY
+      }
+    }
+  );
+
+  const result = await paymentResponse.json();
+
+  if (
+    !paymentResponse.ok ||
+    !result.status ||
+    !result.data
+  ) {
+    return json({ error: "Could not verify this payment." }, 400, request);
+  }
+
+  const transaction = result.data;
+
+  if (
+    transaction.status !== "success" ||
+    transaction.currency !== "GHS" ||
+    transaction.customer?.email?.toLowerCase() !==
+      String(user.email || "").toLowerCase() ||
+    transaction.metadata?.app !== "QuickMax"
+  ) {
+    return json({
+      success: false,
+      error: "Payment is not confirmed for this account."
+    }, 400, request);
+  }
+
+  return json({
+    success: true,
+    payment_status: "successful",
+    delivery_status: "pending",
+    amount: transaction.amount / 100,
+    currency: transaction.currency,
+    reference: transaction.reference,
+    message: "Payment successful. Airtime/data delivery is pending."
+  }, 200, request);
+}
+
       if (path === "/manifest.webmanifest") {
         return new Response(JSON.stringify({
           id: "/",

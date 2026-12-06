@@ -1241,6 +1241,59 @@ window.addEventListener("appinstalled", function() {
   installPrompt = null;
 });
 
+async function verifyPaystackReturn() {
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("payment") !== "return") return;
+
+  const reference = params.get("reference") || params.get("trxref");
+
+  if (!reference) {
+    showReview("Payment reference was not found. Please contact customer care.", "error");
+    return;
+  }
+
+  if (!currentSession || !currentSession.access_token) {
+    showNotice("Please log in again to check your payment.", "error");
+    return;
+  }
+
+  try {
+    showReview("Checking your payment with Paystack...", "");
+
+    const response = await fetch("/api/paystack/verify", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + currentSession.access_token
+      },
+      body: JSON.stringify({ reference: reference })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.error || "Payment could not be verified.");
+    }
+
+    showReview(
+      "PAYMENT SUCCESSFUL ✓\n" +
+      "Amount: GHS " + Number(result.amount).toFixed(2) +
+      "\nDelivery status: PENDING\n" +
+      "Your payment is confirmed. Airtime/data delivery is not yet connected.",
+      "success"
+    );
+
+    byId("payNowBtn").classList.add("hidden");
+
+  } catch (error) {
+    showReview(error.message || "Payment verification failed.", "error");
+  } finally {
+    window.history.replaceState({}, document.title, window.location.pathname);
+  }
+}
+
+
 function startQuickMax() {
   const splash = byId("splash");
 

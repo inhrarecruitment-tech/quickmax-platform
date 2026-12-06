@@ -27,7 +27,90 @@ if (path === "/api/paystack/status") {
     provider: "Paystack"
   }, 200, request);
 }
+if (path === "/api/paystack/initialize" && request.method === "POST") {
+  if (!env.PAYSTACK_SECRET_KEY) {
+    return json({ error: "Paystack is not configured." }, 500, request);
+  }
 
+  const authHeader = request.headers.get("Authorization") || "";
+  const token = authHeader.replace(/^Bearer\s+/i, "");
+
+  if (!token) {
+    return json({ error: "Please log in again." }, 401, request);
+  }
+
+  const userResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    headers: {
+      "apikey": SUPABASE_KEY,
+      "Authorization": "Bearer " + token
+    }
+  });
+
+  if (!userResponse.ok) {
+    return json({ error: "Your login session is invalid." }, 401, request);
+  }
+
+  const user = await userResponse.json();
+
+  if (!user.email) {
+    return json({ error: "Customer email is missing." }, 400, request);
+  }
+
+  const details = await request.json();
+  const amount = Number(details.amount);
+  const network = String(details.network || "");
+  const recipient = String(details.recipient || "").trim();
+  const service = String(details.service || "");
+
+  if (
+    !Number.isFinite(amount) ||
+    amount < 1 ||
+    amount > 5000 ||
+    !["MTN", "Telecel", "AT"].includes(network) ||
+    !["airtime", "data"].includes(service) ||
+    !/^[0-9+ ]{9,16}$/.test(recipient)
+  ) {
+    return json({ error: "Please check your purchase details." }, 400, request);
+  }
+
+  const payment = await fetch(
+    "https://api.paystack.co/transaction/initialize",
+    {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + env.PAYSTACK_SECRET_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        email: user.email,
+        amount: Math.round(amount * 100),
+        currency: "GHS",
+        channels: ["mobile_money", "card"],
+        callback_url: url.origin + "/?payment=return",
+        metadata: {
+          app: "QuickMax",
+          service: service,
+          network: network,
+          recipient: recipient
+        }
+      })
+    }
+  );
+
+  const result = await payment.json();
+
+  if (!payment.ok || !result.status || !result.data?.authorization_url) {
+    return json({
+      error: result.message || "Could not start Paystack checkout."
+    }, 400, request);
+  }
+
+  return json({
+    success: true,
+    authorization_url: result.data.authorization_url,
+    reference: result.data.reference
+  }, 200, request);
+}
       if (path === "/manifest.webmanifest") {
         return new Response(JSON.stringify({
           id: "/",

@@ -1081,6 +1081,10 @@ function handleAction(action, button) {
       reviewPurchase();
       break;
 
+case "pay":
+  startPaystackPayment(button);
+  break;
+
     case "support":
       openSupport(false);
       break;

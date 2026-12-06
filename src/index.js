@@ -174,13 +174,14 @@ if (path === "/api/paystack/verify" && request.method === "POST") {
 
   const transaction = result.data;
 
-  if (
-    transaction.status !== "success" ||
-    transaction.currency !== "GHS" ||
-    transaction.customer?.email?.toLowerCase() !==
-      String(user.email || "").toLowerCase() ||
-    transaction.metadata?.app !== "QuickMax"
-  ) {
+  metadata: {
+  app: "QuickMax",
+  service: service,
+  network: network,
+  recipient: recipient,
+  amount_ghs: amount,
+  customer_id: user.id
+}
     return json({
       success: false,
       error: "Payment is not confirmed for this account."

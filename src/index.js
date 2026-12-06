@@ -1307,7 +1307,9 @@ function startQuickMax() {
     }
   }, 1400);
 
-  restoreSession();
+  restoreSession().then(function() {
+  return verifyPaystackReturn();
+});
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(function(error) {

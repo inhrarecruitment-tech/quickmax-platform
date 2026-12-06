@@ -1301,23 +1301,32 @@ async function verifyPaystackReturn() {
   }
 }
 
-
 function startQuickMax() {
   const splash = byId("splash");
 
-  window.setTimeout(function() {
+  function hideSplash() {
     if (splash) {
       splash.style.opacity = "0";
       splash.style.visibility = "hidden";
+      splash.style.pointerEvents = "none";
+
       window.setTimeout(function() {
-        if (splash.parentNode) splash.parentNode.removeChild(splash);
-      }, 550);
+        if (splash.parentNode) {
+          splash.parentNode.removeChild(splash);
+        }
+      }, 600);
     }
-  }, 1400);
+  }
+
+  window.setTimeout(hideSplash, 2000);
 
   restoreSession().then(function() {
-  return verifyPaystackReturn();
-});
+    return verifyPaystackReturn();
+  }).catch(function(error) {
+    console.error("QuickMax startup error:", error);
+    showLoginScreen();
+    hideSplash();
+  });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("/sw.js").catch(function(error) {
@@ -1325,7 +1334,6 @@ function startQuickMax() {
     });
   }
 }
-
 if (document.readyState === "loading") {
   document.addEventListener("DOMContentLoaded", startQuickMax);
 } else {

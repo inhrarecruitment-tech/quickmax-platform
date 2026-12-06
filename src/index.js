@@ -87,14 +87,14 @@ if (path === "/api/paystack/initialize" && request.method === "POST") {
         currency: "GHS",
         channels: ["mobile_money", "card"],
         callback_url: url.origin + "/?payment=return",
-        metadata: {
-  app: "QuickMax",
-  service: service,
-  network: network,
-  recipient: recipient,
-  amount_ghs: amount,
-  customer_id: user.id
-}
+                metadata: {
+          app: "QuickMax",
+          service: service,
+          network: network,
+          recipient: recipient,
+          amount_ghs: amount,
+          customer_id: user.id
+        }
       })
     }
   );

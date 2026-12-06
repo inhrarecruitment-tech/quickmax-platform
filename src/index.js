@@ -922,7 +922,51 @@ function reviewPurchase() {
 
   byId("payNowBtn").classList.remove("hidden");
 }
+async function startPaystackPayment(button) {
+  if (!currentSession || !currentSession.access_token) {
+    showReview("Please log in again.", "error");
+    return;
+  }
 
+  const amount = Number(byId("amount").value);
+  const network = byId("network").value;
+  const recipient = byId("recipient").value.trim();
+
+  if (!selectedService || !network || !recipient || !amount) {
+    showReview("Please review your purchase details first.", "error");
+    return;
+  }
+
+  setButtonBusy(button, true, "PAY NOW");
+
+  try {
+    const response = await fetch("/api/paystack/initialize", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + currentSession.access_token
+      },
+      body: JSON.stringify({
+        service: selectedService,
+        network: network,
+        recipient: recipient,
+        amount: amount
+      })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.authorization_url) {
+      throw new Error(result.error || "Payment could not start.");
+    }
+
+    window.location.href = result.authorization_url;
+
+  } catch (error) {
+    showReview(error.message || "Payment failed to start.", "error");
+    setButtonBusy(button, false, "PAY NOW");
+  }
+}
 function openSupport(isComplaint) {
   let message = "";
 

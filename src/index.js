@@ -9,9 +9,8 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
-    const method = request.method;
 
-    if (method === "OPTIONS") {
+    if (request.method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: corsHeaders(request)
@@ -59,32 +58,9 @@ export default {
       }
 
       if (path === "/sw.js") {
-        return new Response(`
-          const CACHE = "quickmax-v2";
-
-          self.addEventListener("install", event => {
-            self.skipWaiting();
-          });
-
-          self.addEventListener("activate", event => {
-            event.waitUntil(
-              caches.keys().then(keys =>
-                Promise.all(keys.map(key => caches.delete(key)))
-              ).then(() => self.clients.claim())
-            );
-          });
-
-          self.addEventListener("fetch", event => {
-            if (event.request.method !== "GET") return;
-            event.respondWith(
-              fetch(event.request).catch(() =>
-                caches.match(event.request)
-              )
-            );
-          });
-        `, {
+        return new Response(serviceWorkerCode(), {
           headers: {
-            "Content-Type": "application/javascript",
+            "Content-Type": "application/javascript; charset=utf-8",
             "Cache-Control": "no-cache"
           }
         });
@@ -117,14 +93,16 @@ function corsHeaders(request) {
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type, apikey"
   };
+
   const origin = request.headers.get("Origin");
   if (origin) headers["Access-Control-Allow-Origin"] = origin;
+
   return headers;
 }
 
 function json(data, status, request) {
   return new Response(JSON.stringify(data), {
-    status,
+    status: status,
     headers: {
       "Content-Type": "application/json; charset=utf-8",
       ...corsHeaders(request)
@@ -161,6 +139,35 @@ function iconSvg() {
   </svg>`;
 }
 
+function serviceWorkerCode() {
+  return `
+    const CACHE_NAME = "quickmax-shell-v3";
+
+    self.addEventListener("install", function(event) {
+      self.skipWaiting();
+    });
+
+    self.addEventListener("activate", function(event) {
+      event.waitUntil(self.clients.claim());
+    });
+
+    self.addEventListener("fetch", function(event) {
+      if (event.request.method !== "GET") return;
+
+      const requestUrl = new URL(event.request.url);
+
+      if (requestUrl.origin !== self.location.origin) return;
+      if (requestUrl.pathname.startsWith("/api/")) return;
+
+      event.respondWith(
+        fetch(event.request).catch(function() {
+          return caches.match(event.request);
+        })
+      );
+    });
+  `;
+}
+
 function pageHtml() {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -169,6 +176,8 @@ function pageHtml() {
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#071321">
 <meta name="description" content="QuickMax airtime, data and customer care">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -183,8 +192,11 @@ function pageHtml() {
   --white:#ffffff;
   --muted:#a8b9cb;
   --line:#29435f;
+  --danger:#ffb8c1;
+  --success:#b6f4dc;
 }
 * { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
 body {
   margin:0;
   background:radial-gradient(ellipse at top,#183a5c,var(--bg) 65%);
@@ -193,8 +205,9 @@ body {
   min-height:100vh;
 }
 button,input,select { font:inherit; }
-button { cursor:pointer; }
-.shell { max-width:520px;margin:auto;padding:20px 17px 100px; }
+button { cursor:pointer; touch-action:manipulation; }
+button:disabled { opacity:.65;cursor:wait; }
+.shell { max-width:520px;margin:auto;padding:16px 17px 115px; }
 header { display:flex;align-items:center;gap:13px;margin:12px 0 28px; }
 .logo {
   width:51px;height:51px;border-radius:15px;
@@ -204,14 +217,14 @@ header { display:flex;align-items:center;gap:13px;margin:12px 0 28px; }
 }
 .brand { font-size:22px;font-weight:950;letter-spacing:2px; }
 .tag { font-size:9px;color:var(--gold);letter-spacing:1px; }
-h1 { font-size:31px;line-height:1.2; }
-h2 { font-size:22px; }
+h1 { font-size:30px;line-height:1.2;margin:12px 0; }
+h2 { font-size:21px;margin:8px 0 15px; }
 p { line-height:1.6; }
 .muted { color:var(--muted); }
 .card {
   background:linear-gradient(145deg,#142b44,#0c1b2d);
   border:1px solid var(--line);border-radius:21px;
-  padding:20px;margin:17px 0;
+  padding:19px;margin:17px 0;
   box-shadow:0 15px 40px #0003;
 }
 .field { display:block;margin:15px 0; }
@@ -219,47 +232,62 @@ p { line-height:1.6; }
 .field input,.field select {
   width:100%;padding:14px;background:#071523;
   color:white;border:1px solid #34516d;
-  border-radius:12px;outline:none;
+  border-radius:12px;outline:none;min-height:48px;
 }
 .field input:focus,.field select:focus { border-color:var(--gold); }
 .btn {
-  width:100%;padding:15px;border:0;border-radius:13px;
-  margin-top:12px;background:linear-gradient(110deg,#ffe5a0,#d39a37);
+  width:100%;min-height:48px;padding:14px;border:0;
+  border-radius:13px;margin-top:11px;
+  background:linear-gradient(110deg,#ffe5a0,#d39a37);
   font-weight:900;color:#071321;
 }
 .btn.secondary { background:#173451;color:white;border:1px solid #34516d; }
-.link { display:block;border:0;background:none;color:#8bc5ff;padding:13px 0; }
-.notice { padding:12px;border-radius:12px;background:#173451;margin:12px 0;font-size:13px;line-height:1.5; }
-.error { background:#48202c;color:#ffd2d8; }
-.success { background:#123b30;color:#b6f4dc; }
+.link {
+  display:block;width:100%;border:0;background:none;
+  color:#8bc5ff;padding:14px 8px;min-height:44px;
+}
+.notice {
+  padding:12px;border-radius:12px;background:#173451;
+  margin:12px 0;font-size:13px;line-height:1.5;
+  white-space:pre-line;overflow-wrap:anywhere;
+}
+.error { background:#48202c;color:var(--danger); }
+.success { background:#123b30;color:var(--success); }
 .hidden { display:none!important; }
 .grid { display:grid;grid-template-columns:1fr 1fr;gap:13px; }
 .tile {
   background:linear-gradient(145deg,#183653,#0e2034);
   border:1px solid #b68c43;border-radius:19px;
-  padding:19px 13px;text-align:left;color:white;min-height:150px;
+  padding:17px 13px;text-align:left;color:white;min-height:145px;
 }
 .tile .symbol {
-  width:52px;height:52px;border-radius:15px;
+  width:50px;height:50px;border-radius:15px;
   display:grid;place-items:center;
   background:linear-gradient(135deg,#ffe6a2,#bd8524);
-  color:#10243a;font-size:27px;margin-bottom:14px;
+  color:#10243a;font-size:26px;margin-bottom:13px;
 }
 .tile b { display:block;font-size:16px; }
 .tile small { display:block;color:var(--muted);margin-top:6px; }
 .section-title { font-size:19px;font-weight:800;margin:25px 0 12px; }
-.pill { display:inline-block;padding:6px 12px;border:1px solid #34516d;border-radius:30px;color:#a9d5ff;font-size:11px; }
+.pill {
+  display:inline-block;padding:6px 12px;
+  border:1px solid #34516d;border-radius:30px;
+  color:#a9d5ff;font-size:11px;
+}
 .nav {
-  position:fixed;bottom:0;left:0;right:0;
-  display:flex;justify-content:center;gap:8px;
-  padding:10px 8px calc(10px + env(safe-area-inset-bottom));
+  position:fixed;bottom:0;left:0;right:0;z-index:20;
+  display:flex;justify-content:center;gap:5px;
+  padding:9px 8px calc(9px + env(safe-area-inset-bottom));
   background:#071321f5;border-top:1px solid #29435f;
 }
-.nav button { flex:1;max-width:150px;border:0;background:none;color:#b6c6d8;padding:8px;font-size:12px; }
+.nav button {
+  flex:1;max-width:150px;border:0;background:none;
+  color:#b6c6d8;padding:8px 3px;font-size:12px;min-height:48px;
+}
 .nav strong { display:block;font-size:20px;color:var(--gold); }
 .footer { text-align:center;color:#8497ad;font-size:11px;margin:35px 0; }
 #installBtn {
-  position:fixed;right:14px;bottom:85px;z-index:10;
+  position:fixed;right:14px;bottom:85px;z-index:15;
   background:linear-gradient(110deg,#ffe5a0,#d39a37);
   border:0;border-radius:30px;padding:13px 17px;
   color:#071321;font-weight:900;box-shadow:0 6px 25px #0008;
@@ -269,33 +297,23 @@ p { line-height:1.6; }
   background:radial-gradient(ellipse at center,#183a5c,#071321 72%);
   display:flex;align-items:center;justify-content:center;
   flex-direction:column;text-align:center;
-  transition:opacity .6s ease;
+  transition:opacity .5s ease;
 }
 .splash-logo {
-  width:115px;height:115px;border-radius:30px;
+  width:110px;height:110px;border-radius:30px;
   background:linear-gradient(135deg,#ffe6a2,#bd8524);
   display:grid;place-items:center;
-  color:#071321;font-size:76px;font-weight:1000;
+  color:#071321;font-size:74px;font-weight:1000;
   box-shadow:0 0 50px #e8bd6555;
-  animation:shine 1.8s infinite alternate;
 }
-@keyframes shine {
-  from { transform:scale(.96); }
-  to { transform:scale(1.04); }
-}
-.splash-name { font-size:32px;font-weight:950;letter-spacing:4px;margin-top:25px; }
+.splash-name { font-size:30px;font-weight:950;letter-spacing:4px;margin-top:25px; }
 .splash-tag { color:var(--gold);font-size:11px;letter-spacing:2px;margin-top:10px; }
-/* QuickMax automatic welcome screen exit */
-#splash {
-  animation: quickmaxSplashHide 0.5s ease 4s forwards;
-}
-
-@keyframes quickmaxSplashHide {
-  to {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+.small-note {font-size:12px;color:var(--muted);}
+button:focus-visible {outline:2px solid var(--gold);outline-offset:3px;}
+@media(max-width:360px) {
+  .shell {padding-left:12px;padding-right:12px;}
+  h1 {font-size:26px;}
+  .tile {padding:13px 10px;}
 }
 </style>
 </head>
@@ -318,41 +336,49 @@ p { line-height:1.6; }
 </header>
 
 <main>
-
 <section id="authView">
   <p style="color:var(--gold);font-weight:bold">WELCOME TO QUICKMAX</p>
   <h1>Everyday digital services.<br>Made simple.</h1>
   <p class="muted">Your trusted digital services platform.</p>
 
   <div class="card">
-    <div id="authNotice" class="notice hidden"></div>
+    <div id="authNotice" class="notice hidden" role="status"></div>
 
     <div id="loginForm">
       <h2>Welcome back</h2>
-      <label class="field"><span>Email address</span>
-        <input id="loginEmail" type="email" autocomplete="email" placeholder="Your email">
+      <label class="field">
+        <span>Email address</span>
+        <input id="loginEmail" type="email" autocomplete="email"
+          placeholder="Your email">
       </label>
-      <label class="field"><span>Password</span>
-        <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+      <label class="field">
+        <span>Password</span>
+        <input id="loginPassword" type="password"
+          autocomplete="current-password" placeholder="Your password">
       </label>
-      <button class="btn" id="loginBtn">LOG IN SECURELY</button>
-      <button class="link" id="showRegister">Create a new account</button>
-      <button class="link" id="forgotBtn">Forgot password?</button>
+      <button type="button" class="btn" data-action="login">LOG IN SECURELY</button>
+      <button type="button" class="link" data-action="show-register">Create a new account</button>
+      <button type="button" class="link" data-action="forgot">Forgot password?</button>
     </div>
 
     <div id="registerForm" class="hidden">
       <h2>Create customer account</h2>
-      <label class="field"><span>Full name</span>
+      <label class="field">
+        <span>Full name</span>
         <input id="regName" autocomplete="name" placeholder="Full name">
       </label>
-      <label class="field"><span>Email address</span>
-        <input id="regEmail" type="email" autocomplete="email" placeholder="Email address">
+      <label class="field">
+        <span>Email address</span>
+        <input id="regEmail" type="email" autocomplete="email"
+          placeholder="Email address">
       </label>
-      <label class="field"><span>Password (minimum 8 characters)</span>
-        <input id="regPassword" type="password" minlength="8" autocomplete="new-password" placeholder="Create password">
+      <label class="field">
+        <span>Password (minimum 8 characters)</span>
+        <input id="regPassword" type="password" minlength="8"
+          autocomplete="new-password" placeholder="Create password">
       </label>
-      <button class="btn" id="registerBtn">CREATE ACCOUNT</button>
-      <button class="link" id="showLogin">Already registered? Log in</button>
+      <button type="button" class="btn" data-action="register">CREATE ACCOUNT</button>
+      <button type="button" class="link" data-action="show-login">Already registered? Log in</button>
     </div>
   </div>
 </section>
@@ -365,12 +391,12 @@ p { line-height:1.6; }
 
   <div class="section-title">Choose a service</div>
   <div class="grid">
-    <button class="tile" id="airtimeTile">
+    <button type="button" class="tile" data-action="airtime">
       <div class="symbol">▣</div>
       <b>Buy Airtime</b>
       <small>Recharge any Ghana number</small>
     </button>
-    <button class="tile" id="dataTile">
+    <button type="button" class="tile" data-action="data">
       <div class="symbol">◉</div>
       <b>Buy Data</b>
       <small>Internet bundles for any number</small>
@@ -380,8 +406,10 @@ p { line-height:1.6; }
   <div class="card" id="servicePanel">
     <h2 id="serviceTitle">QuickMax Services</h2>
     <p class="muted" id="serviceDescription">Select a service to continue.</p>
+
     <div id="serviceForm" class="hidden">
-      <label class="field"><span>Recipient network</span>
+      <label class="field">
+        <span>Recipient network</span>
         <select id="network">
           <option value="">Choose network</option>
           <option value="MTN">MTN</option>
@@ -389,15 +417,22 @@ p { line-height:1.6; }
           <option value="AT">AT</option>
         </select>
       </label>
-      <label class="field"><span>Recipient phone number</span>
-        <input id="recipient" type="tel" inputmode="tel" placeholder="0241234567">
+      <label class="field">
+        <span>Recipient phone number</span>
+        <input id="recipient" type="tel" inputmode="tel"
+          placeholder="0241234567">
       </label>
-      <label class="field"><span>Amount in Ghana cedis</span>
-        <input id="amount" type="number" min="1" placeholder="Enter amount">
+      <label class="field">
+        <span>Amount in Ghana cedis</span>
+        <input id="amount" type="number" min="1" step="0.01"
+          placeholder="Enter amount">
       </label>
-      <div id="reviewNotice" class="notice hidden"></div>
-      <button class="btn" id="reviewBtn">REVIEW DETAILS</button>
-      <p class="muted" style="font-size:12px">Payment and supplier delivery will be enabled after integration.</p>
+      <div id="reviewNotice" class="notice hidden" role="status"></div>
+      <button type="button" class="btn" data-action="review">REVIEW DETAILS</button>
+      <p class="small-note">
+        Payment and supplier delivery are not connected yet.
+        No payment will be taken and no order will be placed from this form.
+      </p>
     </div>
   </div>
 
@@ -405,38 +440,41 @@ p { line-height:1.6; }
   <div class="card">
     <h2>We're here to help</h2>
     <p class="muted">Contact QuickMax for assistance with your account or purchases.</p>
-    <button class="btn" id="supportBtn">WHATSAPP CUSTOMER CARE</button>
-    <button class="btn secondary" id="complaintBtn">REPORT A TRANSACTION ISSUE</button>
+    <button type="button" class="btn" data-action="support">WHATSAPP CUSTOMER CARE</button>
+    <button type="button" class="btn secondary" data-action="complaint">REPORT A TRANSACTION ISSUE</button>
   </div>
 
   <div class="section-title">Account</div>
   <div class="card">
     <p>Signed in as <b id="accountEmail"></b></p>
-    <button class="btn secondary" id="historyBtn">ORDER HISTORY</button>
-    <button class="btn secondary" id="profileBtn">MY PROFILE</button>
-    <button class="btn secondary" id="logoutBtn">LOG OUT</button>
+    <button type="button" class="btn secondary" data-action="history">ORDER HISTORY</button>
+    <button type="button" class="btn secondary" data-action="profile">MY PROFILE</button>
+    <button type="button" class="btn secondary" data-action="logout">LOG OUT</button>
   </div>
 
   <div class="card hidden" id="extraPanel">
     <h2 id="extraTitle"></h2>
     <div id="extraContent" class="muted"></div>
-    <button class="btn secondary" id="closeExtra">CLOSE</button>
+    <button type="button" class="btn secondary" data-action="close-extra">CLOSE</button>
   </div>
 </section>
-
 </main>
+
 <div class="footer">QUICKMAX · SMART DIGITAL SERVICES</div>
 </div>
 
-<button id="installBtn" type="button">⬇ INSTALL QUICKMAX</button>
+<button id="installBtn" type="button" data-action="install">⬇ INSTALL QUICKMAX</button>
 
 <nav class="nav hidden" id="bottomNav">
-  <button id="navHome"><strong>⌂</strong>Home</button>
-  <button id="navAirtime"><strong>▣</strong>Airtime</button>
-  <button id="navData"><strong>◉</strong>Data</button>
-  <button id="navSupport"><strong>♡</strong>Support</button>
+  <button type="button" data-action="home"><strong>⌂</strong>Home</button>
+  <button type="button" data-action="airtime"><strong>▣</strong>Airtime</button>
+  <button type="button" data-action="data"><strong>◉</strong>Data</button>
+  <button type="button" data-action="support"><strong>♡</strong>Support</button>
 </nav>
+
 <script>
+"use strict";
+
 const SUPABASE_URL = "${SUPABASE_URL}";
 const SUPABASE_KEY = "${SUPABASE_KEY}";
 const SUPPORT_NUMBER = "${SUPPORT_NUMBER}";
@@ -444,45 +482,52 @@ const SUPPORT_NUMBER = "${SUPPORT_NUMBER}";
 let currentSession = null;
 let currentUser = null;
 let selectedService = "";
+let installPrompt = null;
 
-const $ = id => document.getElementById(id);
+function byId(id) {
+  return document.getElementById(id);
+}
 
-function showNotice(message, type = "") {
-  const box = $("authNotice");
+function showNotice(message, type) {
+  const box = byId("authNotice");
+  if (!box) return;
   box.textContent = message;
-  box.className = "notice " + type;
+  box.className = "notice " + (type || "");
   box.classList.remove("hidden");
 }
 
-function showReview(message, type = "") {
-  const box = $("reviewNotice");
+function showReview(message, type) {
+  const box = byId("reviewNotice");
+  if (!box) return;
   box.textContent = message;
-  box.className = "notice " + type;
+  box.className = "notice " + (type || "");
   box.classList.remove("hidden");
 }
 
-function setBusy(button, busy, text) {
+function hideNotice() {
+  const box = byId("authNotice");
+  if (box) box.classList.add("hidden");
+}
+
+function setButtonBusy(button, busy, originalText) {
+  if (!button) return;
   button.disabled = busy;
-  button.textContent = busy ? "PLEASE WAIT..." : text;
+  button.textContent = busy ? "PLEASE WAIT..." : originalText;
 }
 
-async function supabaseRequest(path, body, token = null) {
-  const headers = {
-    "Content-Type": "application/json",
-    "apikey": SUPABASE_KEY
-  };
-
-  if (token) {
-    headers.Authorization = "Bearer " + token;
-  }
-
+async function supabaseRequest(path, body) {
   const response = await fetch(SUPABASE_URL + path, {
     method: "POST",
-    headers,
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
     body: JSON.stringify(body || {})
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(function() {
+    return {};
+  });
 
   if (!response.ok) {
     throw new Error(
@@ -499,16 +544,21 @@ async function supabaseRequest(path, body, token = null) {
 
 async function getCurrentUser(token) {
   const response = await fetch(SUPABASE_URL + "/auth/v1/user", {
+    method: "GET",
     headers: {
       "apikey": SUPABASE_KEY,
       "Authorization": "Bearer " + token
     }
   });
 
-  const data = await response.json().catch(() => ({}));
+  const data = await response.json().catch(function() {
+    return {};
+  });
 
   if (!response.ok) {
-    throw new Error("Your session has expired. Please log in again.");
+    throw new Error(
+      data.message || "Your session has expired. Please log in again."
+    );
   }
 
   return data;
@@ -516,54 +566,66 @@ async function getCurrentUser(token) {
 
 function saveSession(session) {
   currentSession = session;
-  localStorage.setItem("qm_session", JSON.stringify(session));
+  try {
+    localStorage.setItem("qm_session", JSON.stringify(session));
+  } catch (error) {
+    console.warn("QuickMax could not save this browser session.", error);
+  }
 }
 
 function clearSession() {
   currentSession = null;
   currentUser = null;
-  localStorage.removeItem("qm_session");
+  try {
+    localStorage.removeItem("qm_session");
+  } catch (error) {
+    console.warn("QuickMax could not clear local session.", error);
+  }
 }
 
 function showLoginScreen() {
-  $("authView").classList.remove("hidden");
-  $("appView").classList.add("hidden");
-  $("bottomNav").classList.add("hidden");
+  byId("authView").classList.remove("hidden");
+  byId("appView").classList.add("hidden");
+  byId("bottomNav").classList.add("hidden");
 }
 
 function showDashboard() {
-  $("authView").classList.add("hidden");
-  $("appView").classList.remove("hidden");
-  $("bottomNav").classList.remove("hidden");
+  byId("authView").classList.add("hidden");
+  byId("appView").classList.remove("hidden");
+  byId("bottomNav").classList.remove("hidden");
 
-  const email = currentUser?.email || "";
-  $("customerEmail").textContent = email;
-  $("accountEmail").textContent = email;
+  const email = currentUser && currentUser.email ? currentUser.email : "";
+  byId("customerEmail").textContent = email;
+  byId("accountEmail").textContent = email;
 }
 
 async function enterDashboard(session) {
+  if (!session || !session.access_token) {
+    throw new Error("Login did not return a valid session.");
+  }
+
+  const user = await getCurrentUser(session.access_token);
   saveSession(session);
-  currentUser = await getCurrentUser(session.access_token);
+  currentUser = user;
   showDashboard();
 }
 
-$("showRegister").addEventListener("click", () => {
-  $("loginForm").classList.add("hidden");
-  $("registerForm").classList.remove("hidden");
-  $("authNotice").classList.add("hidden");
-});
+function switchToRegister() {
+  byId("loginForm").classList.add("hidden");
+  byId("registerForm").classList.remove("hidden");
+  hideNotice();
+}
 
-$("showLogin").addEventListener("click", () => {
-  $("registerForm").classList.add("hidden");
-  $("loginForm").classList.remove("hidden");
-  $("authNotice").classList.add("hidden");
-});
+function switchToLogin() {
+  byId("registerForm").classList.add("hidden");
+  byId("loginForm").classList.remove("hidden");
+  hideNotice();
+}
 
-$("registerBtn").addEventListener("click", async () => {
-  const button = $("registerBtn");
-  const name = $("regName").value.trim();
-  const email = $("regEmail").value.trim();
-  const password = $("regPassword").value;
+async function registerCustomer(button) {
+  const name = byId("regName").value.trim();
+  const email = byId("regEmail").value.trim();
+  const password = byId("regPassword").value;
 
   if (!name || !email || !password) {
     showNotice("Please complete all the fields.", "error");
@@ -575,15 +637,13 @@ $("registerBtn").addEventListener("click", async () => {
     return;
   }
 
-  setBusy(button, true, "CREATE ACCOUNT");
+  setButtonBusy(button, true, "CREATE ACCOUNT");
 
   try {
     const result = await supabaseRequest("/auth/v1/signup", {
-      email,
-      password,
-      data: {
-        full_name: name
-      }
+      email: email,
+      password: password,
+      data: { full_name: name }
     });
 
     if (result.access_token) {
@@ -591,48 +651,47 @@ $("registerBtn").addEventListener("click", async () => {
       showNotice("Your account has been created successfully.", "success");
     } else {
       showNotice(
-        "Account created! Please open the verification link sent to your email. Then return here and log in.",
+        "Your account has been created. Please open the verification link sent to your email, then return here and log in.",
         "success"
       );
-      $("registerForm").classList.add("hidden");
-      $("loginForm").classList.remove("hidden");
-      $("loginEmail").value = email;
+      byId("registerForm").classList.add("hidden");
+      byId("loginForm").classList.remove("hidden");
+      byId("loginEmail").value = email;
     }
   } catch (error) {
-    showNotice(error.message, "error");
+    showNotice(error.message || "Registration failed. Please try again.", "error");
   } finally {
-    setBusy(button, false, "CREATE ACCOUNT");
+    setButtonBusy(button, false, "CREATE ACCOUNT");
   }
-});
+}
 
-$("loginBtn").addEventListener("click", async () => {
-  const button = $("loginBtn");
-  const email = $("loginEmail").value.trim();
-  const password = $("loginPassword").value;
+async function loginCustomer(button) {
+  const email = byId("loginEmail").value.trim();
+  const password = byId("loginPassword").value;
 
   if (!email || !password) {
     showNotice("Enter your email address and password.", "error");
     return;
   }
 
-  setBusy(button, true, "LOG IN SECURELY");
+  setButtonBusy(button, true, "LOG IN SECURELY");
 
   try {
     const session = await supabaseRequest(
       "/auth/v1/token?grant_type=password",
-      { email, password }
+      { email: email, password: password }
     );
 
     await enterDashboard(session);
   } catch (error) {
-    showNotice(error.message, "error");
+    showNotice(error.message || "Login failed. Please try again.", "error");
   } finally {
-    setBusy(button, false, "LOG IN SECURELY");
+    setButtonBusy(button, false, "LOG IN SECURELY");
   }
-});
+}
 
-$("forgotBtn").addEventListener("click", async () => {
-  const email = $("loginEmail").value.trim();
+async function recoverPassword() {
+  const email = byId("loginEmail").value.trim();
 
   if (!email) {
     showNotice("Enter your email address first.", "error");
@@ -640,18 +699,25 @@ $("forgotBtn").addEventListener("click", async () => {
   }
 
   try {
-    await supabaseRequest("/auth/v1/recover", { email });
+    await supabaseRequest("/auth/v1/recover", { email: email });
     showNotice(
       "If an account exists for this email, a password reset link will be sent.",
       "success"
     );
   } catch (error) {
-    showNotice(error.message, "error");
+    showNotice(error.message || "Password recovery failed.", "error");
   }
-});
+}
 
 async function restoreSession() {
-  const saved = localStorage.getItem("qm_session");
+  let saved = null;
+
+  try {
+    saved = localStorage.getItem("qm_session");
+  } catch (error) {
+    showLoginScreen();
+    return;
+  }
 
   if (!saved) {
     showLoginScreen();
@@ -661,8 +727,8 @@ async function restoreSession() {
   try {
     let session = JSON.parse(saved);
 
-    if (!session.access_token) {
-      throw new Error("Invalid session.");
+    if (!session || !session.access_token) {
+      throw new Error("Invalid saved session.");
     }
 
     if (
@@ -674,7 +740,6 @@ async function restoreSession() {
         "/auth/v1/token?grant_type=refresh_token",
         { refresh_token: session.refresh_token }
       );
-      saveSession(session);
     }
 
     await enterDashboard(session);
@@ -684,9 +749,9 @@ async function restoreSession() {
   }
 }
 
-$("logoutBtn").addEventListener("click", async () => {
+async function logoutCustomer() {
   try {
-    if (currentSession?.access_token) {
+    if (currentSession && currentSession.access_token) {
       await fetch(SUPABASE_URL + "/auth/v1/logout", {
         method: "POST",
         headers: {
@@ -696,68 +761,45 @@ $("logoutBtn").addEventListener("click", async () => {
       });
     }
   } catch (error) {
-    // Local logout still continues if the network is unavailable.
+    console.warn("Remote logout could not complete.", error);
   }
 
   clearSession();
   showLoginScreen();
   showNotice("You have been logged out successfully.", "success");
-});
+}
 
 function chooseService(service) {
   selectedService = service;
 
-  $("serviceForm").classList.remove("hidden");
-  $("serviceTitle").textContent =
+  byId("serviceForm").classList.remove("hidden");
+  byId("serviceTitle").textContent =
     service === "airtime" ? "Buy Airtime" : "Buy Data";
 
-  $("serviceDescription").textContent =
+  byId("serviceDescription").textContent =
     service === "airtime"
       ? "Enter the recipient's number and recharge amount."
       : "Enter the recipient's number and data purchase amount.";
 
-  $("reviewNotice").classList.add("hidden");
+  byId("reviewNotice").classList.add("hidden");
 
-  $("servicePanel").scrollIntoView({
+  byId("servicePanel").scrollIntoView({
     behavior: "smooth",
     block: "start"
   });
 }
 
-$("airtimeTile").addEventListener("click", () => {
-  chooseService("airtime");
-});
-
-$("dataTile").addEventListener("click", () => {
-  chooseService("data");
-});
-
-$("navAirtime").addEventListener("click", () => {
-  chooseService("airtime");
-});
-
-$("navData").addEventListener("click", () => {
-  chooseService("data");
-});
-
-$("navHome").addEventListener("click", () => {
-  $("servicePanel").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-});
-
-$("reviewBtn").addEventListener("click", () => {
-  const network = $("network").value;
-  const recipient = $("recipient").value.trim();
-  const amount = Number($("amount").value);
+function reviewPurchase() {
+  const network = byId("network").value;
+  const recipient = byId("recipient").value.trim();
+  const amount = Number(byId("amount").value);
 
   if (!selectedService) {
     showReview("Please select Airtime or Data first.", "error");
     return;
   }
 
-  if (!network || !recipient || !amount) {
+  if (!network || !recipient || !byId("amount").value) {
     showReview("Please complete all purchase details.", "error");
     return;
   }
@@ -767,114 +809,233 @@ $("reviewBtn").addEventListener("click", () => {
     return;
   }
 
-  if (amount <= 0 || !Number.isFinite(amount)) {
+  if (!Number.isFinite(amount) || amount <= 0) {
     showReview("Enter a valid amount greater than zero.", "error");
     return;
   }
 
-  const serviceName =
-    selectedService === "airtime" ? "Airtime" : "Data";
+  const serviceName = selectedService === "airtime" ? "Airtime" : "Data";
 
   showReview(
-    "REVIEW YOUR DETAILS\n" +
-    "Service: " + serviceName + "\n" +
-    "Network: " + network + "\n" +
-    "Recipient: " + recipient + "\n" +
+    "REVIEW YOUR DETAILS\\n" +
+    "Service: " + serviceName + "\\n" +
+    "Network: " + network + "\\n" +
+    "Recipient: " + recipient + "\\n" +
     "Amount: GHS " + amount.toFixed(2) +
-    "\n\nPayment and delivery are not yet connected. No payment has been taken and no order has been placed.",
+    "\\n\\nPayment and supplier delivery are not connected yet. No payment has been taken and no order has been placed.",
     "success"
   );
-});
+}
 
-$("supportBtn").addEventListener("click", () => {
-  window.open(
-    "https://wa.me/" + SUPPORT_NUMBER,
-    "_blank",
-    "noopener,noreferrer"
-  );
-});
+function openSupport(isComplaint) {
+  let message = "";
 
-$("complaintBtn").addEventListener("click", () => {
-  const message = encodeURIComponent(
-    "Hello QuickMax Customer Care, I need help with a transaction."
-  );
+  if (isComplaint) {
+    message = "?text=" + encodeURIComponent(
+      "Hello QuickMax Customer Care, I need help with a transaction."
+    );
+  }
 
-  window.open(
-    "https://wa.me/" + SUPPORT_NUMBER + "?text=" + message,
-    "_blank",
-    "noopener,noreferrer"
-  );
-});
+  window.location.href = "https://wa.me/" + SUPPORT_NUMBER + message;
+}
 
-$("navSupport").addEventListener("click", () => {
-  $("supportBtn").click();
-});
-
-$("historyBtn").addEventListener("click", () => {
-  $("extraTitle").textContent = "Order History";
-  $("extraContent").textContent =
+function showHistory() {
+  byId("extraTitle").textContent = "Order History";
+  byId("extraContent").textContent =
     "Order history will be available after the payment and supplier systems are connected.";
-  $("extraPanel").classList.remove("hidden");
-  $("extraPanel").scrollIntoView({ behavior: "smooth" });
-});
+  byId("extraPanel").classList.remove("hidden");
+  byId("extraPanel").scrollIntoView({ behavior: "smooth" });
+}
 
-$("profileBtn").addEventListener("click", () => {
-  $("extraTitle").textContent = "My Profile";
-  $("extraContent").textContent =
-    "Signed in email: " + (currentUser?.email || "Not available");
-  $("extraPanel").classList.remove("hidden");
-  $("extraPanel").scrollIntoView({ behavior: "smooth" });
-});
+function showProfile() {
+  byId("extraTitle").textContent = "My Profile";
+  byId("extraContent").textContent =
+    "Signed in email: " +
+    (currentUser && currentUser.email ? currentUser.email : "Not available");
+  byId("extraPanel").classList.remove("hidden");
+  byId("extraPanel").scrollIntoView({ behavior: "smooth" });
+}
 
-$("closeExtra").addEventListener("click", () => {
-  $("extraPanel").classList.add("hidden");
-});
+function installInstructions() {
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isInApp = /FBAN|FBAV|Instagram|Line|TikTok|wv/i.test(navigator.userAgent);
 
-let installPrompt = null;
+  if (installPrompt) {
+    installPrompt.prompt();
+    installPrompt.userChoice.then(function() {
+      installPrompt = null;
+    }).catch(function() {
+      installPrompt = null;
+    });
+    return;
+  }
 
-window.addEventListener("beforeinstallprompt", event => {
-  event.preventDefault();
-  installPrompt = event;
-  $("installBtn").classList.remove("hidden");
-});
-
-$("installBtn").addEventListener("click", async () => {
-  if (!installPrompt) {
+  if (isIOS) {
     alert(
-      "To install QuickMax, open this website in Chrome, tap the three dots, and choose Add to Home screen or Install app."
+      "To install QuickMax on iPhone or iPad:\\n\\n" +
+      "1. Open this website in Safari.\\n" +
+      "2. Tap the Share button.\\n" +
+      "3. Choose Add to Home Screen.\\n" +
+      "4. Tap Add."
     );
     return;
   }
 
-  installPrompt.prompt();
-  await installPrompt.userChoice;
+  if (isInApp) {
+    alert(
+      "For the best QuickMax experience, open this page in Chrome on Android or Safari on iPhone. Then use the browser menu to install or add QuickMax to your Home Screen."
+    );
+    return;
+  }
+
+  alert(
+    "To install QuickMax on Android:\\n\\n" +
+    "1. Open this website in Chrome.\\n" +
+    "2. Tap the three dots menu.\\n" +
+    "3. Choose Install app or Add to Home screen."
+  );
+}
+
+function handleAction(action, button) {
+  switch (action) {
+    case "show-register":
+      switchToRegister();
+      break;
+
+    case "show-login":
+      switchToLogin();
+      break;
+
+    case "register":
+      registerCustomer(button);
+      break;
+
+    case "login":
+      loginCustomer(button);
+      break;
+
+    case "forgot":
+      recoverPassword();
+      break;
+
+    case "logout":
+      logoutCustomer();
+      break;
+
+    case "airtime":
+      chooseService("airtime");
+      break;
+
+    case "data":
+      chooseService("data");
+      break;
+
+    case "home":
+      byId("servicePanel").scrollIntoView({
+        behavior: "smooth",
+        block: "start"
+      });
+      break;
+
+    case "review":
+      reviewPurchase();
+      break;
+
+    case "support":
+      openSupport(false);
+      break;
+
+    case "complaint":
+      openSupport(true);
+      break;
+
+    case "history":
+      showHistory();
+      break;
+
+    case "profile":
+      showProfile();
+      break;
+
+    case "close-extra":
+      byId("extraPanel").classList.add("hidden");
+      break;
+
+    case "install":
+      installInstructions();
+      break;
+  }
+}
+
+/* One delegated click handler controls all QuickMax buttons. */
+document.addEventListener("click", function(event) {
+  const button = event.target.closest("[data-action]");
+  if (!button) return;
+
+  const action = button.getAttribute("data-action");
+  if (!action) return;
+
+  try {
+    const result = handleAction(action, button);
+    if (result && typeof result.catch === "function") {
+      result.catch(function(error) {
+        showNotice(error.message || "Something went wrong. Please try again.", "error");
+      });
+    }
+  } catch (error) {
+    showNotice(error.message || "Something went wrong. Please try again.", "error");
+  }
+});
+
+/* Display unexpected JavaScript errors instead of silently failing. */
+window.addEventListener("error", function(event) {
+  console.error("QuickMax JavaScript error:", event.message);
+  showNotice(
+    "A page error occurred. Please refresh QuickMax. If it continues, contact customer care.",
+    "error"
+  );
+});
+
+window.addEventListener("unhandledrejection", function(event) {
+  console.error("QuickMax request error:", event.reason);
+});
+
+window.addEventListener("beforeinstallprompt", function(event) {
+  event.preventDefault();
+  installPrompt = event;
+});
+
+window.addEventListener("appinstalled", function() {
   installPrompt = null;
-  $("installBtn").classList.add("hidden");
 });
 
-window.addEventListener("appinstalled", () => {
-  $("installBtn").classList.add("hidden");
-});
+function startQuickMax() {
+  const splash = byId("splash");
 
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  });
+  window.setTimeout(function() {
+    if (splash) {
+      splash.style.opacity = "0";
+      splash.style.visibility = "hidden";
+      window.setTimeout(function() {
+        if (splash.parentNode) splash.parentNode.removeChild(splash);
+      }, 550);
+    }
+  }, 1400);
+
+  restoreSession();
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(function(error) {
+      console.warn("QuickMax offline support could not start.", error);
+    });
+  }
 }
 
-const splashScreen = $("splash");
-
-if (splashScreen) {
-  setTimeout(() => {
-    splashScreen.style.opacity = "0";
-    splashScreen.style.visibility = "hidden";
-
-    setTimeout(() => {
-      splashScreen.remove();
-    }, 500);
-  }, 4000);
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startQuickMax);
+} else {
+  startQuickMax();
 }
-restoreSession();
 </script>
 </body>
 </html>`;

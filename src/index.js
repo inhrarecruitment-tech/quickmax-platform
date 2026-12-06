@@ -511,6 +511,24 @@ button:focus-visible {outline:2px solid var(--gold);outline-offset:3px;}
   <div class="splash-tag">TOP UP • STAY CONNECTED</div>
 </div>
 
+<script>
+  window.setTimeout(function() {
+    var splash = document.getElementById("splash");
+
+    if (splash) {
+      splash.style.opacity = "0";
+      splash.style.visibility = "hidden";
+      splash.style.pointerEvents = "none";
+
+      window.setTimeout(function() {
+        if (splash.parentNode) {
+          splash.parentNode.removeChild(splash);
+        }
+      }, 600);
+    }
+  }, 2500);
+</script>
+
 <div class="shell">
 <header>
   <div class="logo">Q</div>

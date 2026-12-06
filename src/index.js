@@ -58,7 +58,13 @@ export default {
           return json({ error: "Customer email is missing." }, 400, request);
         }
 
-        const details = await request.json();
+        let details;
+        try {
+          details = await request.json();
+        } catch {
+          return json({ error: "Invalid purchase details." }, 400, request);
+        }
+
         const amount = Number(details.amount);
         const network = String(details.network || "");
         const recipient = String(details.recipient || "").trim();
@@ -200,16 +206,6 @@ export default {
           message: "Payment successful. Airtime/data delivery is pending."
         }, 200, request);
       }
-
-      return json({ error: "Route not found." }, 404, request);
-
-    } catch (error) {
-      return json({
-        error: error.message || "An unexpected server error occurred."
-      }, 500, request);
-    }
-  }
-};
 
       if (path === "/manifest.webmanifest") {
         return new Response(JSON.stringify({

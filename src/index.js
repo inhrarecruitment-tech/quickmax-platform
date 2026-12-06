@@ -886,23 +886,25 @@ function reviewPurchase() {
   const recipient = byId("recipient").value.trim();
   const amount = Number(byId("amount").value);
 
+  byId("payNowBtn").classList.add("hidden");
+
   if (!selectedService) {
     showReview("Please select Airtime or Data first.", "error");
     return;
   }
 
   if (!network || !recipient || !byId("amount").value) {
-    showReview("Please complete all purchase details.", "error");
+    showReview("Please complete all the fields.", "error");
     return;
   }
 
   if (!/^[0-9+ ]{9,16}$/.test(recipient)) {
-    showReview("Please enter a valid recipient phone number.", "error");
+    showReview("Please enter a valid phone number.", "error");
     return;
   }
 
-  if (!Number.isFinite(amount) || amount <= 0) {
-    showReview("Enter a valid amount greater than zero.", "error");
+  if (!Number.isFinite(amount) || amount < 1 || amount > 5000) {
+    showReview("Enter an amount between GHS 1 and GHS 5,000.", "error");
     return;
   }
 
@@ -914,9 +916,11 @@ function reviewPurchase() {
     "Network: " + network + "\\n" +
     "Recipient: " + recipient + "\\n" +
     "Amount: GHS " + amount.toFixed(2) +
-    "\\n\\nPayment and supplier delivery are not connected yet. No payment has been taken and no order has been placed.",
+    "\\n\\nContinue to Paystack to make your payment.",
     "success"
   );
+
+  byId("payNowBtn").classList.remove("hidden");
 }
 
 function openSupport(isComplaint) {

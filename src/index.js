@@ -1302,13 +1302,13 @@ async function verifyPaystackReturn() {
       throw new Error(result.error || "Payment could not be verified.");
     }
 
-    showReview(
-      "PAYMENT SUCCESSFUL ✓\n" +
-      "Amount: GHS " + Number(result.amount).toFixed(2) +
-      "\nDelivery status: PENDING\n" +
-      "Your payment is confirmed. Airtime/data delivery is not yet connected.",
-      "success"
-    );
+showReview(
+  "PAYMENT SUCCESSFUL ✓\\n" +
+  "Amount: GHS " + Number(result.amount).toFixed(2) +
+  "\\nDelivery status: PENDING\\n" +
+  "Your payment is confirmed. Airtime/data delivery is not yet connected.",
+  "success"
+);
 
     byId("payNowBtn").classList.add("hidden");
 

@@ -518,6 +518,9 @@ button:focus-visible {outline:2px solid var(--gold);outline-offset:3px;}
       </label>
       <div id="reviewNotice" class="notice hidden" role="status"></div>
       <button type="button" class="btn" data-action="review">REVIEW DETAILS</button>
+<button type="button" class="btn hidden" id="payNowBtn" data-action="pay">
+  PAY NOW
+</button>
       <p class="small-note">
         Payment and supplier delivery are not connected yet.
         No payment will be taken and no order will be placed from this form.

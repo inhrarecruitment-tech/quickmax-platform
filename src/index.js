@@ -33,7 +33,9 @@ export default {
       }
 
       if (path === "/api/admin/overview" && request.method === "GET") return adminOverview(request, env);
-
+if (path === "/api/admin/5sim-test" && request.method === "GET") {
+  return test5Sim(request, env);
+}
       if (path === "/api/paystack/status" && request.method === "GET") {
         return json({ configured: Boolean(env.PAYSTACK_SECRET_KEY), provider: "Paystack" }, 200, request);
       }

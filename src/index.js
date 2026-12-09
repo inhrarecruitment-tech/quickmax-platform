@@ -364,6 +364,61 @@ async function adminOverview(request, env) {
     db(env, "orders", { query: "?select=id,customer_id,network,product,phone,amount,currency,status,created_at,payment_reference&order=created_at.desc&limit=100" })
   ]);
   return json({ success: true, customers, orders }, 200, request);
+}async function test5Sim(request, env) {
+  const auth = await requireSession(request, env);
+
+  if (!auth.ok) {
+    return json({ error: auth.error }, auth.status, request);
+  }
+
+  if (!env.ADMIN_USER_ID || auth.userId !== env.ADMIN_USER_ID) {
+    return json({ error: "Administrator access only." }, 403, request);
+  }
+
+  if (!env.FIVESIM_API_KEY) {
+    return json({ success: false, error: "FIVESIM_API_KEY is missing." }, 500, request);
+  }
+
+  try {
+    const response = await fetch("https://5sim.net/v1/user/profile", {
+      method: "GET",
+      headers: {
+        Authorization: "Bearer " + env.FIVESIM_API_KEY,
+        Accept: "application/json"
+      },
+      signal: AbortSignal.timeout(10000)
+    });
+
+    if (!response.ok) {
+      return json({
+        success: false,
+        connected: false,
+        error: response.status === 401
+          ? "5SIM rejected the API key. Check that you copied the 5SIM protocol key."
+          : "5SIM returned an error. HTTP " + response.status
+      }, 502, request);
+    }
+
+    const profile = await response.json();
+
+    return json({
+      success: true,
+      connected: true,
+      provider: "5SIM",
+      balance: profile.balance,
+      rating: profile.rating,
+      message: "5SIM API connection successful."
+    }, 200, request);
+
+  } catch (error) {
+    console.error("5SIM connection test failed:", error);
+
+    return json({
+      success: false,
+      connected: false,
+      error: "Could not reach 5SIM. Please try again."
+    }, 502, request);
+  }
 }
 async function initializePayment(request, env, url) {
   if (!env.PAYSTACK_SECRET_KEY) return json({ error: "Paystack is not configured." }, 500, request);

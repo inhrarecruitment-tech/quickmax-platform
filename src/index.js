@@ -835,9 +835,6 @@ async function bootstrap(){
   });
   const authData=await auth.json();
   if(!auth.ok||!authData.access_token) throw new Error(authData.msg||authData.message||"Supabase owner login failed.");
-  const data=await api("/api/admin/bootstrap","POST",{
-   name:$("ownerName").value,phone:$("ownerPhone").value,pin:$("ownerPin").value
-  },false);
   // Bootstrap requires the Supabase access token, not a customer session.
   const result=await fetch("/api/admin/bootstrap",{method:"POST",headers:{
    "content-type":"application/json",authorization:"Bearer "+authData.access_token

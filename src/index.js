@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://grhmrrewetlfreidkxen.supabase.co";
 const SUPABASE_KEY = "sb_publishable_hVZteFWqf4NgGKhadXGbhQ_h3N6QwhT";
 const APP_NAME = "QuickMax";
 const SUPPORT_NUMBER = "16146989575";
-const PIN_ITERATIONS = 310000;
+const PIN_ITERATIONS = 100000;
 const SESSION_DAYS = 30;
 
 const EUROPE = [

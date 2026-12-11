@@ -733,8 +733,9 @@ footer{
 }
 .premium-services{
  display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:17px;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:20px;
+ max-width:850px;
 }
 .premium-service{
  position:relative;
@@ -943,8 +944,21 @@ footer{
   </div>
 
 </div>
+  <div id="dataPage" class="card hidden">
+    <div class="eyebrow">QUICKMAX DATA SERVICES</div>
+    <h2>Mobile Data</h2>
+    <p>Choose your mobile network and explore available data bundles.</p>
 
-  <div class="card">
+    <div class="premium-icon data-icon">📶</div>
+
+    <span class="pill">COMING SOON</span>
+    <p>Mobile data packages and secure payments will be available here soon.</p>
+
+    <button class="secondary full" onclick="openService('home')">
+      ← Back to services
+    </button>
+  </div>
+    <div id="virtualNumbersPage" class="card hidden">
    <div class="topline"><h2>Virtual numbers</h2><span class="pill">EUROPE</span></div>
    <p>Choose a country and service to check live supplier availability.</p>
    <label>Country</label><select id="country"></select>
@@ -1010,6 +1024,23 @@ function showSection(section){
  ["home","auth","app","recovery"].forEach(id=>{
   $(id).classList.toggle("hidden",id!==section);
  });
+}
+function openService(service){
+ const dataPage=$("dataPage");
+ const virtualPage=$("virtualNumbersPage");
+ const heading=document.querySelector(".service-heading");
+ const cards=document.querySelector(".premium-services");
+
+ dataPage.classList.add("hidden");
+ virtualPage.classList.add("hidden");
+
+ heading.classList.toggle("hidden",service!=="home");
+ cards.classList.toggle("hidden",service!=="home");
+
+ if(service==="data") dataPage.classList.remove("hidden");
+ if(service==="virtualNumbers") virtualPage.classList.remove("hidden");
+
+ window.scrollTo({top:0,behavior:"smooth"});
 }
 function saveSession(data){
  accessToken=data.access_token;

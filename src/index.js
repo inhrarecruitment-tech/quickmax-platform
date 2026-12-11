@@ -667,9 +667,16 @@ footer{
 </style>
 </head>
 <body>
-<header>
- <div class="logo">QUICK<span>MAX</span></div>
- <div class="header-right">YOUR DIGITAL SERVICES HUB</div>
+<header class="site-header">
+ <a class="brand" href="#" onclick="showSection('home');return false">QUICK<span>MAX</span></a>
+ <nav class="main-nav">
+  <a href="#services">Services</a>
+  <a href="#about">About</a>
+ </nav>
+ <div class="nav-actions">
+  <button class="ghost" onclick="showSection('auth')">Log in</button>
+  <button onclick="showSection('auth')">Sign up</button>
+ </div>
 </header>
 <main>
  <div id="message" class="hidden"></div>

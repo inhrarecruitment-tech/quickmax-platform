@@ -180,14 +180,94 @@ async function handleApi(request,env) {
     return json({success:true,customer});
   }
 
-  if(path==="/api/5sim/products"&&method==="GET") {
-    if(!await getCustomer(request,env)) return json({error:"Please log in."},401);
+ 
+if(path==="/api/5sim/products"&&method==="GET") {
+    if(!await getCustomer(request,env))
+      return json({error:"Please log in."},401);
+
+    if(!env.USD_TO_GHS_RATE||
+       !Number.isFinite(Number(env.USD_TO_GHS_RATE))||
+       Number(env.USD_TO_GHS_RATE)<=0)
+      return json({error:"USD_TO_GHS_RATE is not configured correctly."},503);
+
     const country=String(url.searchParams.get("country")||"").toLowerCase();
     const operator=String(url.searchParams.get("operator")||"any").toLowerCase();
-    if(!/^[a-z0-9_-]{2,30}$/.test(country)||!/^[a-z0-9_-]{2,30}$/.test(operator))
+
+    if(!/^[a-z0-9_-]{2,30}$/.test(country)||
+       !/^[a-z0-9_-]{2,30}$/.test(operator))
       return json({error:"Invalid country or operator."},400);
-    const products=await fiveSim(env,`guest/products/${country}/${operator}`);
-    return json({success:true,country,operator,products});
+
+    const rawProducts=await fiveSim(
+      env,
+      `guest/products/${country}/${operator}`
+    );
+
+    const entries=Array.isArray(rawProducts)
+      ?rawProducts.map(item=>[
+          String(item.name||item.product||item.code||"").toLowerCase(),
+          item
+        ])
+      :rawProducts&&typeof rawProducts==="object"
+        ?Object.entries(rawProducts).map(([name,item])=>[
+            String(name).toLowerCase(),
+            item
+          ])
+        :[];
+
+    const overrides=await db(env,"qm2_price_overrides",{
+      query:`select=product,selling_price_ghs&country_code=eq.${country}&operator=eq.${operator}&limit=1000`
+    });
+
+    const overrideMap=new Map(
+      (overrides||[]).map(item=>[
+        String(item.product||"").toLowerCase(),
+        Number(item.selling_price_ghs)
+      ])
+    );
+
+    const rate=Number(env.USD_TO_GHS_RATE);
+
+    const products=entries
+      .filter(([name,item])=>
+        name&&item&&typeof item==="object"
+      )
+      .map(([name,item])=>{
+        const supplierCost=Number(item.Price??item.price);
+
+        if(!Number.isFinite(supplierCost)||supplierCost<=0)
+          return null;
+
+        const automaticPrice=
+          Math.ceil((supplierCost*rate+100)*100)/100;
+
+        const manualPrice=overrideMap.get(name);
+
+        const sellingPrice=
+          manualPrice!==undefined&&
+          Number.isFinite(manualPrice)&&
+          manualPrice>0
+            ?manualPrice
+            :automaticPrice;
+
+        return {
+          name,
+          Category:item.Category??item.category??"activation",
+          Qty:item.Qty??item.qty??0,
+          Price:supplierCost,
+          supplier_price_usd:supplierCost,
+          selling_price_ghs:sellingPrice
+        };
+      })
+      .filter(Boolean);
+
+    return json({
+      success:true,
+      country,
+      operator,
+      currency:"GHS",
+      supplier_currency:"USD",
+      products
+    });
   }
 
   if(path==="/api/order/create"&&method==="POST") {
@@ -857,6 +937,74 @@ footer{
   cursor:not-allowed;
   transform:none;
 }
+
+.virtual-product-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  margin:22px 0;
+}
+
+.virtual-product-card{
+  background:linear-gradient(145deg,#142744,#080F1D);
+  border:1px solid #2865A8;
+  border-radius:18px;
+  padding:18px;
+  min-width:0;
+  box-shadow:0 12px 30px #0004;
+}
+
+.virtual-product-card h3{
+  color:#F7FAFF;
+  font-size:17px;
+  margin:0 0 14px;
+  text-transform:capitalize;
+  overflow-wrap:anywhere;
+}
+
+.virtual-product-card p{
+  color:#AFC1DA;
+  font-size:13px;
+  line-height:1.6;
+  margin:8px 0;
+  overflow-wrap:anywhere;
+}
+
+.virtual-product-card button{
+  margin-top:14px;
+}
+
+.marketplace-empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:30px 18px;
+  border:1px dashed #2865A8;
+  border-radius:18px;
+  background:#101C30;
+}
+
+.marketplace-empty-icon{
+  font-size:38px;
+  margin-bottom:12px;
+}
+
+.marketplace-empty h3{
+  color:#F7FAFF;
+  margin:8px 0;
+}
+
+.marketplace-empty p{
+  color:#9AAAC2;
+  font-size:14px;
+  line-height:1.7;
+}
+
+@media(max-width:600px){
+  .virtual-product-grid{
+    grid-template-columns:1fr;
+  }
+}
+
 </style>
 </head>
 <body>
@@ -1227,12 +1375,83 @@ function initCountries(){
   $("country").appendChild(option);
  }
 }
+
 async function checkProducts(){
+ const container=$("products");
+
+ container.innerHTML=`
+  <div class="marketplace-empty">
+   <p>Loading available services...</p>
+  </div>`;
+
  try{
-  const data=await api("/api/5sim/products?country="+encodeURIComponent($("country").value)+"&operator="+encodeURIComponent($("operator").value));
-  $("products").textContent=JSON.stringify(data.products,null,2);
- }catch(e){showMessage(e.message)}
+  const data=await api(
+   "/api/5sim/products?country="+encodeURIComponent($("country").value)+
+   "&operator="+encodeURIComponent($("operator").value)
+  );
+
+  const raw=data.products||{};
+  const products=Array.isArray(raw)
+   ? raw.map(item=>({
+      name:item.name||item.product||item.code||"",
+      ...item
+     }))
+   : Object.entries(raw).map(([name,item])=>({
+      name,
+      ...(typeof item==="object"&&item!==null?item:{})
+     }));
+
+  if(!products.length){
+   container.textContent="No services are currently available for this selection.";
+   return;
+  }
+
+  container.innerHTML="";
+
+  products.forEach(item=>{
+   const name=String(item.name||item.product||"");
+   if(!name) return;
+
+   const card=document.createElement("div");
+   card.className="virtual-product-card";
+
+   const heading=document.createElement("h3");
+   heading.textContent=name;
+
+   const category=document.createElement("p");
+   category.textContent="Category: "+(item.Category||item.category||"Virtual number");
+
+   const quantity=document.createElement("p");
+   quantity.textContent="Available: "+(item.Qty??item.qty??"Check at order");
+
+   const usd=document.createElement("p");
+   usd.textContent="Supplier price: "+(
+    item.Price??item.price
+   )+" USD";
+
+   const ghs=document.createElement("p");
+   const sellingPrice=item.selling_price_ghs??item.sellingPriceGhs;
+   ghs.textContent=sellingPrice!=null
+    ?"Customer price: GHS "+Number(sellingPrice).toFixed(2)
+    :"Customer price: GHS calculated at checkout";
+
+   const select=document.createElement("button");
+   select.className="full";
+   select.textContent="Select service";
+   select.addEventListener("click",()=>{
+    $("product").value=name;
+    showMessage(name+" selected. Continue to secure payment when ready.");
+   });
+
+   card.append(heading,category,quantity,usd,ghs,select);
+   container.appendChild(card);
+  });
+
+ }catch(e){
+  container.textContent=e.message||"Unable to load services.";
+ }
 }
+
 async function buyNumber(){
  const product=$("product").value.trim().toLowerCase();
  if(!product) return showMessage("Enter a product name first.");

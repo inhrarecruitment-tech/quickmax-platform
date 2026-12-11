@@ -664,6 +664,65 @@ footer{
   .grid{gap:10px}
   .service{padding:17px}
 }
+.site-header{gap:18px}
+.brand{
+ color:white;text-decoration:none;font-size:25px;
+ font-weight:950;letter-spacing:-1px
+}
+.brand span{color:#3995FF}
+.main-nav{display:flex;gap:25px}
+.main-nav a{
+ color:#A9B9D0;text-decoration:none;
+ font-size:13px;font-weight:700
+}
+.nav-actions{display:flex;gap:9px}
+.nav-actions button{padding:11px 15px}
+.home-hero{
+ padding:75px 35px 65px;
+ border:1px solid #29456D;
+ border-radius:28px;
+ background:
+ radial-gradient(ellipse at 85% 20%,#1766C955,transparent 42%),
+ linear-gradient(135deg,#12294A,#091322 75%);
+ box-shadow:0 25px 80px #0005;
+}
+.home-hero h1{max-width:750px}
+.home-hero>p{max-width:560px;font-size:16px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
+.home-section{padding:65px 0 35px}
+.home-services{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:16px;margin-top:25px
+}
+.home-service{
+ background:linear-gradient(145deg,#111E33,#0A1221);
+ border:1px solid #233653;
+ border-radius:20px;padding:24px
+}
+.home-service.featured{
+ border-color:#2679E8;
+ background:linear-gradient(145deg,#15365F,#0B1729)
+}
+.home-icon{font-size:32px;margin-bottom:20px}
+.home-service h2{margin-top:16px}
+.home-service button{margin-top:12px}
+.home-about{
+ margin:30px 0;padding:35px;
+ border:1px solid #233653;
+ border-radius:22px;background:#0D1424
+}
+.home-about p{max-width:550px}
+@media(max-width:700px){
+ .main-nav{display:none}
+ .brand{font-size:21px}
+ .nav-actions{gap:6px}
+ .nav-actions button{padding:10px 11px;font-size:12px}
+ .home-hero{padding:45px 22px;border-radius:21px}
+ .home-services{grid-template-columns:1fr}
+ .home-section{padding-top:45px}
+ .home-about{padding:25px}
+}
 </style>
 </head>
 <body>
@@ -680,7 +739,48 @@ footer{
 </header>
 <main>
  <div id="message" class="hidden"></div>
-
+<section id="home">
+ <div class="home-hero">
+  <div class="eyebrow">THE WORLD, CONNECTED THROUGH QUICKMAX</div>
+  <h1>Everything digital.<br><span>One powerful platform.</span></h1>
+  <p>Discover virtual numbers and essential digital services through one simple, secure experience.</p>
+  <div class="hero-actions">
+   <button onclick="showSection('auth')">Get started →</button>
+   <button class="secondary" onclick="document.getElementById('services').scrollIntoView({behavior:'smooth'})">Explore services</button>
+  </div>
+ </div>
+ <div id="services" class="home-section">
+  <div class="eyebrow">OUR SERVICES</div>
+  <h2>Digital services, made simple.</h2>
+  <div class="home-services">
+   <div class="home-service featured">
+    <div class="home-icon">🌍</div>
+    <span class="pill">FEATURED</span>
+    <h2>Virtual Numbers</h2>
+    <p>Explore virtual numbers from European countries.</p>
+    <button onclick="showSection('auth')">Explore numbers</button>
+   </div>
+   <div class="home-service">
+    <div class="home-icon">📲</div>
+    <span class="pill">COMING SOON</span>
+    <h2>Airtime</h2>
+    <p>Mobile airtime services in one place.</p>
+   </div>
+   <div class="home-service">
+    <div class="home-icon">📶</div>
+    <span class="pill">COMING SOON</span>
+    <h2>Mobile Data</h2>
+    <p>Convenient mobile data services.</p>
+   </div>
+  </div>
+ </div>
+ <div id="about" class="home-about">
+  <div class="eyebrow">THE QUICKMAX EXPERIENCE</div>
+  <h2>Your digital world, organised.</h2>
+  <p>One account to explore services, manage orders and follow transactions.</p>
+  <button onclick="showSection('auth')">Create your account</button>
+ </div>
+</section>
  <section id="auth">
   <div class="hero">
    <div class="eyebrow">Simple · Secure · Convenient</div>
@@ -791,7 +891,9 @@ function showMessage(text){
 }
 function hideMessage(){$("message").classList.add("hidden")}
 function showSection(section){
- ["auth","app","recovery"].forEach(id=>$(id).classList.toggle("hidden",id!==section));
+ ["home","auth","app","recovery"].forEach(id=>{
+  $(id).classList.toggle("hidden",id!==section);
+ });
 }
 function saveSession(data){
  accessToken=data.access_token;
@@ -997,7 +1099,7 @@ async function start(){
    showSection("auth");
   }
  }else{
-  showSection("auth");
+  showSection("home");
  }
 }
 start();

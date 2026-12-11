@@ -723,6 +723,92 @@ footer{
  .home-section{padding-top:45px}
  .home-about{padding:25px}
 }
+
+.service-heading{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:15px;
+ margin:35px 0 20px;
+}
+.premium-services{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:17px;
+}
+.premium-service{
+ position:relative;
+ min-width:0;
+ padding:25px 21px;
+ border:1px solid #263D5B;
+ border-radius:22px;
+ background:linear-gradient(145deg,#142641,#0A1425);
+ transition:.25s ease;
+ overflow:hidden;
+}
+.premium-service:hover{
+ transform:translateY(-5px);
+ border-color:#398EFF;
+ box-shadow:0 18px 40px #006AFF20;
+}
+.virtual-service{
+ background:linear-gradient(145deg,#15345D,#0A172A);
+ border-color:#2875D2;
+}
+.premium-icon{
+ width:57px;
+ height:57px;
+ display:grid;
+ place-items:center;
+ border-radius:17px;
+ font-size:29px;
+ margin-bottom:23px;
+ background:#1677FF20;
+ border:1px solid #398EFF35;
+}
+.airtime-icon{background:#1677FF20}
+.data-icon{background:#16A6FF20}
+.virtual-icon{background:#367EFF25}
+.service-status{
+ display:block;
+ color:#69A9FF;
+ font-size:10px;
+ font-weight:850;
+ letter-spacing:1.3px;
+ margin-bottom:12px;
+}
+.premium-service h2{
+ font-size:21px;
+ margin:0 0 10px;
+}
+.premium-service p{
+ min-height:55px;
+ font-size:13px;
+ line-height:1.7;
+}
+.service-action{
+ width:100%;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ margin-top:15px;
+ padding:14px;
+ border-radius:12px;
+ background:#176DE5;
+ color:white;
+ box-shadow:none;
+}
+.service-action span{font-size:20px}
+@media(max-width:750px){
+ .premium-services{
+  grid-template-columns:1fr;
+ }
+ .premium-service{
+  padding:22px;
+ }
+ .premium-service p{min-height:0}
+}
+
 </style>
 </head>
 <body>
@@ -824,8 +910,50 @@ footer{
    <h1>Welcome, <span id="customerName">Customer</span></h1>
    <p id="customerEmail"></p>
   </div>
-  <div class="grid">
-   <div class="service"><div class="symbol">📲</div><strong>Airtime</strong><p class="small">Coming soon</p></div>
+  
+<div class="service-heading">
+  <div>
+    <div class="eyebrow">QUICKMAX SERVICES</div>
+    <h2>What would you like to do?</h2>
+    <p class="small">Choose a service to get started.</p>
+  </div>
+  <span class="pill">3 SERVICES</span>
+</div>
+
+<div class="premium-services">
+
+  <div class="premium-service">
+    <div class="premium-icon airtime-icon">📲</div>
+    <span class="service-status">MOBILE RECHARGE</span>
+    <h2>Airtime</h2>
+    <p>Recharge mobile phones quickly and conveniently.</p>
+    <button class="service-action" onclick="openService('airtime')">
+      Buy Airtime <span>→</span>
+    </button>
+  </div>
+
+  <div class="premium-service">
+    <div class="premium-icon data-icon">📶</div>
+    <span class="service-status">DATA BUNDLES</span>
+    <h2>Mobile Data</h2>
+    <p>Explore data bundles and stay connected.</p>
+    <button class="service-action" onclick="openService('data')">
+      Buy Data <span>→</span>
+    </button>
+  </div>
+
+  <div class="premium-service virtual-service">
+    <div class="premium-icon virtual-icon">🌍</div>
+    <span class="service-status">GLOBAL CONNECTIVITY</span>
+    <h2>Virtual Numbers</h2>
+    <p>Explore virtual numbers from supported countries and services.</p>
+    <button class="service-action" onclick="openService('virtualNumbers')">
+      Explore Numbers <span>→</span>
+    </button>
+  </div>
+
+</div>
+
    <div class="service"><div class="symbol">📶</div><strong>Mobile data</strong><p class="small">Coming soon</p></div>
   </div>
   <div class="card">

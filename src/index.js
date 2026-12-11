@@ -691,9 +691,12 @@ footer{
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
 .home-section{padding:65px 0 35px}
 .home-services{
+ .home-services{
  display:grid;
- grid-template-columns:repeat(3,minmax(0,1fr));
- gap:16px;margin-top:25px
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:20px;
+ margin-top:25px;
+ max-width:850px;
 }
 .home-service{
  background:linear-gradient(145deg,#111E33,#0A1221);
@@ -809,7 +812,51 @@ footer{
  }
  .premium-service p{min-height:0}
 }
+.data-home-card{
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 90% 5%,#1677FF25,transparent 40%),
+    linear-gradient(145deg,#142744,#080F1D);
+  border:1px solid #2865A8;
+  border-radius:23px;
+  padding:27px;
+  box-shadow:0 15px 40px #0004;
+}
 
+.data-home-icon{
+  width:64px;
+  height:64px;
+  display:grid;
+  place-items:center;
+  color:#55A1FF;
+  background:#1677FF20;
+  border:1px solid #398EFF45;
+  border-radius:19px;
+  margin-bottom:22px;
+}
+
+.data-home-icon svg{
+  width:34px;
+  height:34px;
+}
+
+.data-home-card h2{
+  font-size:23px;
+  margin:17px 0 10px;
+}
+
+.data-home-card p{
+  font-size:14px;
+  line-height:1.8;
+  min-height:75px;
+}
+
+.data-home-card button:disabled{
+  opacity:.75;
+  cursor:not-allowed;
+  transform:none;
+}
 </style>
 </head>
 <body>
@@ -847,18 +894,26 @@ footer{
     <p>Explore virtual numbers from European countries.</p>
     <button onclick="showSection('auth')">Explore numbers</button>
    </div>
-   <div class="home-service">
-    <div class="home-icon">📲</div>
-    <span class="pill">COMING SOON</span>
-    <h2>Airtime</h2>
-    <p>Mobile airtime services in one place.</p>
-   </div>
-   <div class="home-service">
-    <div class="home-icon">📶</div>
-    <span class="pill">COMING SOON</span>
-    <h2>Mobile Data</h2>
-    <p>Convenient mobile data services.</p>
-   </div>
+   <div class="home-service data-home-card">
+  <div class="home-icon data-home-icon">
+    <svg viewBox="0 0 24 24" fill="none"
+         stroke="currentColor" stroke-width="1.7"
+         stroke-linecap="round" stroke-linejoin="round">
+      <path d="M2 8.5a15 15 0 0 1 20 0"/>
+      <path d="M5 12a10 10 0 0 1 14 0"/>
+      <path d="M8.5 15.5a5 5 0 0 1 7 0"/>
+      <path d="M12 19h.01"/>
+    </svg>
+  </div>
+
+  <span class="pill">COMING SOON</span>
+  <h2>Mobile Data</h2>
+  <p>Stay connected with reliable mobile data bundles. A simple and secure way to access connectivity.</p>
+
+  <button class="secondary full" disabled>
+    Coming Soon
+  </button>
+</div>
   </div>
  </div>
  <div id="about" class="home-about">
@@ -918,7 +973,7 @@ footer{
     <h2>What would you like to do?</h2>
     <p class="small">Choose a service to get started.</p>
   </div>
-  <span class="pill">3 SERVICES</span>
+  <span class="pill">2 SERVICES</span>
 </div>
 
 <div class="premium-services">

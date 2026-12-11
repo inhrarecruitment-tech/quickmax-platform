@@ -1022,7 +1022,13 @@ footer{
    <label>Service name / product code</label>
    <input id="product" placeholder="Example: telegram, whatsapp">
    <button class="full" onclick="checkProducts()">Check availability</button>
-   <pre id="products">Available supplier products will appear here.</pre>
+  <div id="products" class="virtual-product-grid">
+  <div class="marketplace-empty">
+    <div class="marketplace-empty-icon">🌍</div>
+    <h3>Explore Virtual Numbers</h3>
+    <p>Select a country and check availability to see services and live prices.</p>
+  </div>
+</div>
    <hr>
    <h2>Order a virtual number</h2>
    <p class="small">Enter the exact 5SIM product name shown in the availability results.</p>

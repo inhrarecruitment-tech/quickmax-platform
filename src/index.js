@@ -923,16 +923,6 @@ footer{
 <div class="premium-services">
 
   <div class="premium-service">
-    <div class="premium-icon airtime-icon">📲</div>
-    <span class="service-status">MOBILE RECHARGE</span>
-    <h2>Airtime</h2>
-    <p>Recharge mobile phones quickly and conveniently.</p>
-    <button class="service-action" onclick="openService('airtime')">
-      Buy Airtime <span>→</span>
-    </button>
-  </div>
-
-  <div class="premium-service">
     <div class="premium-icon data-icon">📶</div>
     <span class="service-status">DATA BUNDLES</span>
     <h2>Mobile Data</h2>
@@ -954,8 +944,6 @@ footer{
 
 </div>
 
-   <div class="service"><div class="symbol">📶</div><strong>Mobile data</strong><p class="small">Coming soon</p></div>
-  </div>
   <div class="card">
    <div class="topline"><h2>Virtual numbers</h2><span class="pill">EUROPE</span></div>
    <p>Choose a country and service to check live supplier availability.</p>

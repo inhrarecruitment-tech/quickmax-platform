@@ -1439,13 +1439,42 @@ function logout(){
  showSection("auth");
  showMessage("You have signed out.");
 }
+function countryFlag(code){
+  const flags = {
+    england:"🇬🇧",
+    germany:"🇩🇪",
+    france:"🇫🇷",
+    netherlands:"🇳🇱",
+    belgium:"🇧🇪",
+    spain:"🇪🇸",
+    italy:"🇮🇹",
+    portugal:"🇵🇹",
+    poland:"🇵🇱",
+    sweden:"🇸🇪",
+    norway:"🇳🇴",
+    finland:"🇫🇮",
+    denmark:"🇩🇰",
+    austria:"🇦🇹",
+    switzerland:"🇨🇭",
+    ireland:"🇮🇪",
+    czech:"🇨🇿",
+    greece:"🇬🇷",
+    romania:"🇷🇴",
+    hungary:"🇭🇺"
+  };
+
+  return flags[code] || "🌍";
+}
+
 function initCountries(){
- $("country").innerHTML="";
- for(const [name,code] of ${JSON.stringify(EUROPE)}){
-  const option=document.createElement("option");
-  option.value=code;option.textContent=name;
-  $("country").appendChild(option);
- }
+  $("country").innerHTML = "";
+
+  for(const [name,code] of ${JSON.stringify(EUROPE)}){
+    const option = document.createElement("option");
+    option.value = code;
+    option.textContent = countryFlag(code) + " " + name;
+    $("country").appendChild(option);
+  }
 }
 
 function serviceLogo(name){

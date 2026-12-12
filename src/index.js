@@ -1894,11 +1894,17 @@ async function start(){
  if(accessToken){
   try{
    await finishLogin();
-   await verifyPayment();
+await verifyPayment();
+await loadCustomerOrders();
   }catch{
    if(await refreshSession()){
-    try{await finishLogin();await verifyPayment();return}catch{}
-   }
+    try{
+      await finishLogin();
+      await verifyPayment();
+      await loadCustomerOrders();
+      return;
+    }catch{}
+}
    clearSession();
    showSection("auth");
   }

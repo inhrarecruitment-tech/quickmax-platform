@@ -540,28 +540,67 @@ if(path==="/api/order/verify"&&method==="POST") {
   });
 }
 
-  if(path==="/api/order/check"&&method==="POST") {
-    const customer=await getCustomer(request,env);
-    if(!customer) return json({error:"Please log in."},401);
-    const body=await request.json();
-    const orderId=String(body.order_id||"");
-    const orders=await db(env,"qm2_orders",{
-      query:`select=*&id=eq.${encodeURIComponent(orderId)}&customer_id=eq.${customer.id}&limit=1`
-    });
-    const order=orders?.[0];
-    if(!order||!order.supplier_order_id) return json({error:"Order not found."},404);
+  
+if(path==="/api/order/check"&&method==="POST") {
+  const customer=await getCustomer(request,env);
+  if(!customer)
+    return json({error:"Please log in."},401);
 
-    const status=await fiveSim(env,`user/check/${encodeURIComponent(order.supplier_order_id)}`);
-    await db(env,"qm2_orders",{
-      method:"PATCH",query:`id=eq.${order.id}`,
-      body:{
-        supplier_status:status.status||"UNKNOWN",
-        verification_code:status.sms?.[0]?.code||null,
-        status:status.status==="FINISHED"?"completed":order.status
-      }
-    });
-    return json({success:true,status});
-  }
+  const body=await request.json();
+  const orderId=String(body.order_id||"");
+
+  if(!/^[0-9a-f-]{36}$/i.test(orderId))
+    return json({error:"Invalid order ID."},400);
+
+  const orders=await db(env,"qm2_orders",{
+    query:`select=id,customer_id,service,phone,supplier_order_id,supplier_status,verification_code,status,payment_status& id=eq.${encodeURIComponent(orderId)}&customer_id=eq.${customer.id}&limit=1`
+  });
+
+  const order=orders?.[0];
+
+  if(!order||!order.supplier_order_id)
+    return json({error:"Purchased number not found."},404);
+
+  if(order.payment_status!=="success")
+    return json({error:"Payment has not been confirmed."},403);
+
+  if(order.status==="supplier_failed")
+    return json({error:"This order needs support assistance."},409);
+
+  const result=await fiveSim(
+    env,
+    `user/check/${encodeURIComponent(order.supplier_order_id)}`
+  );
+
+  const sms=Array.isArray(result.sms)?result.sms:[];
+  const latest=sms.length?sms[sms.length-1]:null;
+  const code=latest?.code?String(latest.code):null;
+
+  const newStatus=result.status||"UNKNOWN";
+
+  await db(env,"qm2_orders",{
+    method:"PATCH",
+    query:`id=eq.${order.id}&customer_id=eq.${customer.id}`,
+    body:{
+      supplier_status:newStatus,
+      verification_code:code,
+      status:newStatus==="FINISHED"?"completed":order.status
+    }
+  });
+
+  return json({
+    success:true,
+    order_id:order.id,
+    phone:order.phone,
+    status:newStatus,
+    sms_code:code,
+    sms_message:latest?.text||null,
+    message:code
+      ?"SMS received successfully."
+      :"Waiting for the verification SMS."
+  });
+}
+
 
   if(path==="/api/admin/5sim-test"&&method==="GET") {
     if(!await requireAdmin(request,env)) return json({error:"Admin access required."},403);

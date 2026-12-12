@@ -1443,6 +1443,10 @@ footer{
    <label>Selling price (GHS)</label><input id="priceValue" type="number" step="0.01" placeholder="150">
    <button class="full" onclick="savePrice()">Save selling price</button>
   </div>
+  <div id="customerOrders" class="card">
+   <h2>My Number Orders</h2>
+   <p>Your purchased virtual numbers and SMS codes will appear here.</p>
+  </div>
 
   <div class="card">
    <h2>Account</h2>
@@ -1572,6 +1576,7 @@ async function finishLogin(){
  const result=await api("/api/account/ensure","POST",{});
  me=result.customer;
  renderAccount();
+ await loadCustomerOrders();
 }
 async function forgotPassword(){
  const email=$("loginEmail").value.trim().toLowerCase();
@@ -1865,13 +1870,23 @@ async function buyNumber(){
 async function verifyPayment(){
  const params=new URLSearchParams(location.search);
  if(params.get("payment")!=="return") return;
+
  const reference=params.get("reference");
- if(!reference) return showMessage("Payment return received, but no transaction reference was provided.");
+
+ if(!reference)
+  return showMessage("Payment return received, but no transaction reference was provided.");
+
  try{
   const result=await api("/api/order/verify","POST",{reference});
+
   history.replaceState({},document.title,location.pathname);
+
+  await loadCustomerOrders();
+
   showMessage(result.message||"Payment verified.");
- }catch(e){showMessage(e.message)}
+ }catch(e){
+  showMessage(e.message);
+ }
 }
 async function adminTest(){
  try{$("adminResult").textContent=JSON.stringify(await api("/api/admin/5sim-test"),null,2)}
@@ -1915,13 +1930,11 @@ async function start(){
   try{
    await finishLogin();
 await verifyPayment();
-await loadCustomerOrders();
   }catch{
    if(await refreshSession()){
     try{
       await finishLogin();
       await verifyPayment();
-      await loadCustomerOrders();
       return;
     }catch{}
 }

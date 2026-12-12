@@ -1003,6 +1003,76 @@ footer{
     grid-template-columns:1fr;
   }
 }
+/* QUICKMAX VIRTUAL NUMBER MARKETPLACE */
+
+.virtual-product-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+  margin:22px 0;
+}
+
+.virtual-product-card{
+  background:linear-gradient(145deg,#142744,#080F1D);
+  border:1px solid #2865A8;
+  border-radius:19px;
+  padding:18px;
+  min-width:0;
+}
+
+.virtual-product-card h3{
+  color:#F7FAFF;
+  font-size:16px;
+  margin:12px 0 7px;
+  text-transform:capitalize;
+  overflow-wrap:anywhere;
+}
+
+.service-logo{
+  width:52px;
+  height:52px;
+  display:grid;
+  place-items:center;
+  border-radius:15px;
+  font-size:17px;
+  font-weight:950;
+  color:white;
+  background:#1677FF;
+  border:1px solid #ffffff20;
+}
+
+.virtual-price{
+  font-size:22px;
+  font-weight:900;
+  color:#55A1FF;
+  margin:14px 0;
+}
+
+.virtual-availability{
+  color:#42D6A0;
+  font-size:11px;
+  font-weight:800;
+}
+
+.virtual-product-card button{
+  width:100%;
+  margin-top:12px;
+}
+
+.marketplace-empty{
+  grid-column:1/-1;
+  text-align:center;
+  padding:30px 18px;
+  border:1px dashed #2865A8;
+  border-radius:18px;
+  background:#101C30;
+}
+
+@media(max-width:600px){
+  .virtual-product-grid{
+    grid-template-columns:1fr;
+  }
+}
 
 </style>
 </head>
@@ -1161,27 +1231,32 @@ footer{
     </button>
   </div>
     <div id="virtualNumbersPage" class="card hidden">
-   <div class="topline"><h2>Virtual numbers</h2><span class="pill">EUROPE</span></div>
-   <p>Choose a country and service to check live supplier availability.</p>
-   <label>Country</label><select id="country"></select>
-   <label>Operator</label>
-   <select id="operator"><option value="any">Any operator</option></select>
-   <label>Service name / product code</label>
-   <input id="product" placeholder="Example: telegram, whatsapp">
-   <button class="full" onclick="checkProducts()">Check availability</button>
+  <div class="topline">
+    <h2>Explore Virtual Numbers</h2>
+    <span class="pill">QUICKMAX</span>
+  </div>
+
+  <p>Select a country to discover available services and prices.</p>
+
+  <label>Select country</label>
+  <select id="country" onchange="checkProducts()"></select>
+
+  <input id="operator" type="hidden" value="any">
+  <input id="product" type="hidden">
+
+  <div class="eyebrow">AVAILABLE SERVICES</div>
   <div id="products" class="virtual-product-grid">
-  <div class="marketplace-empty">
-    <div class="marketplace-empty-icon">🌍</div>
-    <h3>Explore Virtual Numbers</h3>
-    <p>Select a country and check availability to see services and live prices.</p>
+    <div class="marketplace-empty">
+      <div class="marketplace-empty-icon">🌍</div>
+      <h3>Choose your country</h3>
+      <p>Available services and prices will appear here.</p>
+    </div>
   </div>
+
+  <button class="secondary full" onclick="openService('home')">
+    ← Back to services
+  </button>
 </div>
-   <hr>
-   <h2>Order a virtual number</h2>
-   <p class="small">Enter the exact 5SIM product name shown in the availability results.</p>
-   <button class="full" onclick="buyNumber()">Continue to secure payment</button>
-   <p class="small">The price uses the supplier cost, your USD/GHS rate and the GHS 100 automatic margin, unless you set a manual price.</p>
-  </div>
 
   <div id="admin" class="card hidden">
    <div class="topline"><h2>Owner dashboard</h2><span class="pill">ADMIN</span></div>
@@ -1375,82 +1450,135 @@ function initCountries(){
  }
 }
 
+function serviceLogo(name){
+ const n=String(name).toLowerCase();
+
+ if(n.includes("whatsapp")) return ["WA","#20A85A"];
+ if(n.includes("telegram")) return ["TG","#249BD7"];
+ if(n.includes("google")) return ["G","#4285F4"];
+ if(n.includes("instagram")) return ["IG","#C13584"];
+ if(n.includes("facebook")) return ["f","#1877F2"];
+ if(n.includes("tiktok")) return ["♪","#111111"];
+ if(n.includes("twitter")||n.includes("x")) return ["X","#111111"];
+ if(n.includes("discord")) return ["DC","#5865F2"];
+ if(n.includes("microsoft")) return ["M","#2675E8"];
+
+ return ["QM","#1677FF"];
+}
+
 async function checkProducts(){
  const container=$("products");
+ const country=$("country").value;
 
- container.innerHTML =
-  '<div class="marketplace-empty">' +
-  '<p>Loading available services...</p>' +
+ container.innerHTML=
+  '<div class="marketplace-empty">'+
+  '<p>Loading available services and prices...</p>'+
   '</div>';
+
+ $("product").value="";
 
  try{
   const data=await api(
-   "/api/5sim/products?country="+encodeURIComponent($("country").value)+
-   "&operator="+encodeURIComponent($("operator").value)
+   "/api/5sim/products?country="+encodeURIComponent(country)+
+   "&operator=any"
   );
 
   const raw=data.products||{};
+
   const products=Array.isArray(raw)
-   ? raw.map(item=>({
+   ?raw.map(item=>({
       name:item.name||item.product||item.code||"",
       ...item
-     }))
-   : Object.entries(raw).map(([name,item])=>({
+    }))
+   :Object.entries(raw).map(([name,item])=>({
       name,
       ...(typeof item==="object"&&item!==null?item:{})
-     }));
-
-  if(!products.length){
-   container.textContent="No services are currently available for this selection.";
-   return;
-  }
+    }));
 
   container.innerHTML="";
 
+  let shown=0;
+
   products.forEach(item=>{
-   const name=String(item.name||item.product||"");
+   const name=String(item.name||item.product||"").trim();
    if(!name) return;
+
+   const price=item.selling_price_ghs ??
+               item.sellingPriceGhs ??
+               item.price_ghs;
 
    const card=document.createElement("div");
    card.className="virtual-product-card";
 
+   const logo=document.createElement("div");
+   logo.className="service-logo";
+
+   const logoData=serviceLogo(name);
+   logo.textContent=logoData[0];
+   logo.style.background=logoData[1];
+
    const heading=document.createElement("h3");
    heading.textContent=name;
 
-   const category=document.createElement("p");
-   category.textContent="Category: "+(item.Category||item.category||"Virtual number");
+   const availability=document.createElement("div");
+   availability.className="virtual-availability";
+   availability.textContent="● Available";
 
-   const quantity=document.createElement("p");
-   quantity.textContent="Available: "+(item.Qty??item.qty??"Check at order");
+   const priceBox=document.createElement("div");
+   priceBox.className="virtual-price";
 
-   const usd=document.createElement("p");
-   usd.textContent="Supplier price: "+(
-    item.Price??item.price
-   )+" USD";
+   if(price!==undefined && price!==null &&
+      Number.isFinite(Number(price)) && Number(price)>0){
+     priceBox.textContent="GHS "+Number(price).toFixed(2);
+   }else{
+     priceBox.textContent="Price unavailable";
+     availability.textContent="Price not available";
+     availability.style.color="#F0B45B";
+   }
 
-   const ghs=document.createElement("p");
-   const sellingPrice=item.selling_price_ghs??item.sellingPriceGhs;
-   ghs.textContent=sellingPrice!=null
-    ?"Customer price: GHS "+Number(sellingPrice).toFixed(2)
-    :"Customer price: GHS calculated at checkout";
+   const button=document.createElement("button");
+   button.textContent="Buy Number";
 
-   const select=document.createElement("button");
-   select.className="full";
-   select.textContent="Select service";
-   select.addEventListener("click",()=>{
-    $("product").value=name;
-    showMessage(name+" selected. Continue to secure payment when ready.");
-   });
+   if(price===undefined || price===null ||
+      !Number.isFinite(Number(price)) || Number(price)<=0){
+     button.disabled=true;
+     button.textContent="Unavailable";
+   }else{
+     button.addEventListener("click",async()=>{
+       $("product").value=name;
+       button.disabled=true;
+       button.textContent="Please wait...";
+       try{
+         await buyNumber();
+       }finally{
+         button.disabled=false;
+         button.textContent="Buy Number";
+       }
+     });
+   }
 
-   card.append(heading,category,quantity,usd,ghs,select);
+   card.append(logo,heading,availability,priceBox,button);
    container.appendChild(card);
+   shown++;
   });
 
+  if(!shown){
+   container.innerHTML=
+    '<div class="marketplace-empty">'+
+    '<h3>No available services</h3>'+
+    '<p>There are currently no services with a displayed QuickMax price for this country. Please try another country.</p>'+
+    '</div>';
+  }
+
  }catch(e){
-  container.textContent=e.message||"Unable to load services.";
+  container.innerHTML=
+   '<div class="marketplace-empty">'+
+   '<h3>Unable to load services</h3>'+
+   '<p></p>'+
+   '</div>';
+  container.querySelector("p").textContent=e.message;
  }
 }
-
 async function buyNumber(){
  const product=$("product").value.trim().toLowerCase();
  if(!product) return showMessage("Enter a product name first.");

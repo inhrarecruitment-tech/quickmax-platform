@@ -388,73 +388,142 @@ if(path==="/api/order/create"&&method==="POST") {
   });
 }
 
-  if(path==="/api/order/verify"&&method==="POST") {
-    const customer=await getCustomer(request,env);
-    if(!customer) return json({error:"Please log in."},401);
-    const body=await request.json();
-    const reference=String(body.reference||"");
-    if(!/^[A-Za-z0-9.=_-]{8,100}$/.test(reference))
-      return json({error:"Invalid payment reference."},400);
+  
+if(path==="/api/order/verify"&&method==="POST") {
+  const customer=await getCustomer(request,env);
+  if(!customer)
+    return json({error:"Please log in."},401);
 
-    const orders=await db(env,"qm2_orders",{
-      query:`select=*&payment_reference=eq.${reference}&customer_id=eq.${customer.id}&limit=1`
+  const body=await request.json();
+  const reference=String(body.reference||"");
+
+  if(!/^[A-Za-z0-9.=_-]{8,100}$/.test(reference))
+    return json({error:"Invalid payment reference."},400);
+
+  const orders=await db(env,"qm2_orders",{
+    query:`select=*&payment_reference=eq.${reference}&customer_id=eq.${customer.id}&limit=1`
+  });
+
+  const order=orders?.[0];
+
+  if(!order)
+    return json({error:"Order not found."},404);
+
+  if(order.status==="active"&&order.supplier_order_id)
+    return json({
+      success:true,
+      order_id:order.id,
+      phone:order.phone,
+      message:"This order has already been processed."
     });
-    const order=orders?.[0];
-    if(!order) return json({error:"Order not found."},404);
 
-    if(order.payment_status==="success"&&order.supplier_order_id)
-      return json({success:true,order,message:"This order has already been processed."});
-
-    const payment=await paystack(env,`transaction/verify/${encodeURIComponent(reference)}`);
-    if(payment.status!=="success"||payment.currency!=="GHS"||
-       Number(payment.amount)!==Math.round(Number(order.selling_price_ghs)*100)||
-       payment.reference!==reference)
-      return json({error:"Payment has not been confirmed. Do not pay again yet."},402);
-
-    await db(env,"qm2_orders",{
-      method:"PATCH",query:`id=eq.${order.id}`,
-      body:{payment_status:"success",status:"paid"}
+  if(order.status==="processing")
+    return json({
+      success:true,
+      processing:true,
+      message:"Your payment is confirmed and your number order is being processed. Please wait."
     });
 
-    let purchased;
-    try {
-      purchased=await fiveSim(env,
-        `user/buy/activation/${encodeURIComponent(order.country)}/${encodeURIComponent(order.operator)}/${encodeURIComponent(order.product)}`
-      );
-    } catch(error) {
-      await db(env,"qm2_orders",{
-        method:"PATCH",query:`id=eq.${order.id}`,
-        body:{
-          status:"supplier_failed",
-          supplier_status:String(error.message).slice(0,250)
-        }
-      });
-      return json({
-        success:false,
-        paid:true,
-        refund_required:true,
-        message:"Payment was received, but the supplier order failed. Contact support for a refund."
-      },502);
+  if(order.status==="supplier_failed")
+    return json({
+      success:false,
+      paid:true,
+      refund_required:true,
+      message:"Your payment was received, but fulfilment failed. Please contact QuickMax support."
+    },502);
+
+  const payment=await paystack(
+    env,
+    `transaction/verify/${encodeURIComponent(reference)}`
+  );
+
+  if(payment.status!=="success"||
+     payment.currency!=="GHS"||
+     Number(payment.amount)!==Math.round(Number(order.selling_price_ghs)*100)||
+     payment.reference!==reference)
+    return json({
+      error:"Payment has not been confirmed. Do not pay again yet."
+    },402);
+
+  // Atomically claim the order so only one request can fulfil it.
+  let claimed=await db(env,"qm2_orders",{
+    method:"PATCH",
+    query:`id=eq.${order.id}&status=eq.awaiting_payment`,
+    body:{
+      payment_status:"success",
+      status:"processing"
     }
+  });
 
-    await db(env,"qm2_orders",{
-      method:"PATCH",query:`id=eq.${order.id}`,
+  // Support orders that were already marked paid by the previous version.
+  if(!claimed?.length){
+    claimed=await db(env,"qm2_orders",{
+      method:"PATCH",
+      query:`id=eq.${order.id}&status=eq.paid`,
       body:{
-        supplier_order_id:String(purchased.id),
-        phone:purchased.phone||null,
-        supplier_status:purchased.status||"PENDING",
-        status:"active"
+        payment_status:"success",
+        status:"processing"
+      }
+    });
+  }
+
+  if(!claimed?.length)
+    return json({
+      success:true,
+      processing:true,
+      message:"This order is already being processed or needs support review. Please do not pay again."
+    });
+
+  let purchased;
+
+  try {
+    purchased=await fiveSim(
+      env,
+      `user/buy/activation/${encodeURIComponent(order.country)}/${encodeURIComponent(order.operator)}/${encodeURIComponent(order.product)}`
+    );
+
+    if(!purchased||!purchased.id)
+      throw new Error("Supplier did not return a valid order ID.");
+
+  } catch(error) {
+    await db(env,"qm2_orders",{
+      method:"PATCH",
+      query:`id=eq.${order.id}&status=eq.processing`,
+      body:{
+        status:"supplier_failed",
+        payment_status:"success",
+        supplier_status:String(error.message||"Supplier fulfilment failed").slice(0,250)
       }
     });
 
     return json({
-      success:true,
-      phone:purchased.phone,
-      order_id:order.id,
-      supplier_status:purchased.status||"PENDING",
-      message:"Your number has been ordered."
-    });
+      success:false,
+      paid:true,
+      refund_required:true,
+      message:"Payment was received, but the supplier order failed. Please contact QuickMax support for a refund review."
+    },502);
   }
+
+  await db(env,"qm2_orders",{
+    method:"PATCH",
+    query:`id=eq.${order.id}&status=eq.processing`,
+    body:{
+      supplier_order_id:String(purchased.id),
+      phone:purchased.phone||null,
+      supplier_status:purchased.status||"PENDING",
+      status:"active",
+      payment_status:"success"
+    }
+  });
+
+  return json({
+    success:true,
+    phone:purchased.phone||null,
+    order_id:order.id,
+    supplier_status:purchased.status||"PENDING",
+    message:"Your number has been ordered."
+  });
+}
 
   if(path==="/api/order/check"&&method==="POST") {
     const customer=await getCustomer(request,env);

@@ -259,100 +259,134 @@ if(path==="/api/5sim/products"&&method==="GET") {
       .filter(Boolean);
 
     return json({
-      success:true,
-      country,
-      operator,
-      currency:"GHS",
-      supplier_currency:"USD",
-      products
-    });
+  success:true,
+  country,
+  operator,
+  currency:"GHS",
+  products
+});
   }
 
-  if(path==="/api/order/create"&&method==="POST") {
-    const customer=await getCustomer(request,env);
-    if(!customer) return json({error:"Please log in."},401);
-    if(!env.PAYSTACK_SECRET_KEY) return json({error:"Paystack is not configured."},503);
-    if(!env.USD_TO_GHS_RATE||!Number.isFinite(Number(env.USD_TO_GHS_RATE)))
-      return json({error:"Set USD_TO_GHS_RATE in Worker secrets."},503);
+ 
+if(path==="/api/order/create"&&method==="POST") {
+  const customer=await getCustomer(request,env);
+  if(!customer)
+    return json({error:"Please log in."},401);
 
-    const body=await request.json();
-    const country=String(body.country||"").toLowerCase();
-    const operator=String(body.operator||"any").toLowerCase();
-    const product=String(body.product||"").toLowerCase();
+  if(!env.PAYSTACK_SECRET_KEY)
+    return json({error:"Paystack is not configured."},503);
 
-    if(!/^[a-z0-9_-]{2,30}$/.test(country)||
-       !/^[a-z0-9_-]{2,30}$/.test(operator)||
-       !/^[a-z0-9_-]{1,50}$/.test(product))
-      return json({error:"Invalid product selection."},400);
+  const rate=Number(env.USD_TO_GHS_RATE);
 
-    const products=await fiveSim(env,`guest/products/${country}/${operator}`);
-    let supplierCost=null;
+  if(!Number.isFinite(rate)||rate<=0)
+    return json({error:"Set a valid USD_TO_GHS_RATE in Worker secrets."},503);
 
-    if(Array.isArray(products)) {
-      const found=products.find(item=>item.name===product||item.product===product);
-      if(found) supplierCost=Number(found.price);
-    } else if(products&&typeof products==="object") {
-      const found=products[product];
-      if(found&&typeof found==="object") supplierCost=Number(found.Price??found.price);
-    }
+  const body=await request.json();
 
-    if(!Number.isFinite(supplierCost)||supplierCost<=0)
-      return json({error:"This product is not currently available from 5SIM."},404);
+  const country=String(body.country||"").toLowerCase();
+  const operator=String(body.operator||"any").toLowerCase();
+  const product=String(body.product||"").toLowerCase();
 
-    const overrides=await db(env,"qm2_price_overrides",{
-      query:`select=selling_price_ghs&country_code=eq.${country}&operator=eq.${operator}&product=eq.${product}&limit=1`
-    });
+  if(!/^[a-z0-9_-]{2,30}$/.test(country)||
+     !/^[a-z0-9_-]{2,30}$/.test(operator)||
+     !/^[a-z0-9_-]{1,50}$/.test(product))
+    return json({error:"Invalid product selection."},400);
 
-    const automaticPrice=supplierCost*Number(env.USD_TO_GHS_RATE)+100;
-    const sellingPrice=overrides?.length
-      ?Number(overrides[0].selling_price_ghs)
-      :Math.ceil(automaticPrice*100)/100;
+  const products=await fiveSim(
+    env,
+    `guest/products/${country}/${operator}`
+  );
 
-    const reference="QM"+Date.now()+crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
+  let found=null;
 
-    const order=await db(env,"qm2_orders",{
-      method:"POST",
-      body:{
-        customer_id:customer.id,
-        service:"virtual_number",
-        country,
-        country_code:country,
-        operator,
-        product,
-        supplier:"5SIM",
-        supplier_cost_usd:supplierCost,
-        selling_price_ghs:sellingPrice,
-        status:"awaiting_payment",
-        payment_status:"pending",
-        payment_reference:reference
-      }
-    });
+  if(Array.isArray(products)) {
+    found=products.find(item=>
+      String(item.name||item.product||item.code||"")
+        .toLowerCase()===product
+    );
+  } else if(products&&typeof products==="object") {
+    const entry=Object.entries(products).find(([name])=>
+      String(name).toLowerCase()===product
+    );
 
-    const checkout=await paystack(env,"transaction/initialize",{
-      method:"POST",
-      body:{
-        email:customer.email,
-        amount:Math.round(sellingPrice*100),
-        currency:"GHS",
-        reference,
-        channels:["mobile_money","card"],
-        callback_url:`${url.origin}/?payment=return`,
-        metadata:{
-          app:"QuickMax",
-          order_id:order[0].id,
-          customer_id:customer.id
-        }
-      }
-    });
+    if(entry) found=entry[1];
+  }
 
+  if(!found||typeof found!=="object")
     return json({
-      success:true,
-      order_id:order[0].id,
-      price_ghs:sellingPrice,
-      checkout_url:checkout.authorization_url,
-      reference
-    });
+      error:"This product is not currently available from 5SIM."
+    },404);
+
+  const supplierCost=Number(found.Price??found.price);
+
+  if(!Number.isFinite(supplierCost)||supplierCost<=0)
+    return json({error:"Invalid supplier product price."},400);
+
+  const overrides=await db(env,"qm2_price_overrides",{
+    query:`select=selling_price_ghs&country_code=eq.${country}&operator=eq.${operator}&product=eq.${product}&limit=1`
+  });
+
+  const automaticPrice=
+    Math.ceil((supplierCost*rate+100)*100)/100;
+
+  let sellingPrice=automaticPrice;
+
+  if(overrides&&overrides.length) {
+    const manualPrice=Number(overrides[0].selling_price_ghs);
+
+    if(!Number.isFinite(manualPrice)||manualPrice<=0)
+      return json({error:"The manual selling price is invalid."},500);
+
+    sellingPrice=manualPrice;
   }
+
+  const reference=
+    "QM"+Date.now()+
+    crypto.randomUUID().replace(/-/g,"").slice(0,10).toUpperCase();
+
+  const order=await db(env,"qm2_orders",{
+    method:"POST",
+    body:{
+      customer_id:customer.id,
+      service:"virtual_number",
+      country,
+      country_code:country,
+      operator,
+      product,
+      supplier:"5SIM",
+      supplier_cost_usd:supplierCost,
+      selling_price_ghs:sellingPrice,
+      status:"awaiting_payment",
+      payment_status:"pending",
+      payment_reference:reference
+    }
+  });
+
+  const checkout=await paystack(env,"transaction/initialize",{
+    method:"POST",
+    body:{
+      email:customer.email,
+      amount:Math.round(sellingPrice*100),
+      currency:"GHS",
+      reference,
+      channels:["mobile_money","card"],
+      callback_url:`${url.origin}/?payment=return`,
+      metadata:{
+        app:"QuickMax",
+        order_id:order[0].id,
+        customer_id:customer.id
+      }
+    }
+  });
+
+  return json({
+    success:true,
+    order_id:order[0].id,
+    price_ghs:sellingPrice,
+    checkout_url:checkout.authorization_url,
+    reference
+  });
+}
 
   if(path==="/api/order/verify"&&method==="POST") {
     const customer=await getCustomer(request,env);

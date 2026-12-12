@@ -1788,20 +1788,14 @@ async function checkProducts(){
   container.querySelector("p").textContent=e.message;
  }
 }
+
 async function loadCustomerOrders(){
  try{
   const data=await api("/api/customer/orders");
   const orders=Array.isArray(data.orders)?data.orders:[];
 
-  let box=document.getElementById("customerOrders");
-
-  if(!box){
-   box=document.createElement("section");
-   box.id="customerOrders";
-   box.style.cssText=
-    "margin:20px 0;padding:18px;background:#101d30;color:white;border-radius:14px;";
-   document.body.appendChild(box);
-  }
+  const box=$("customerOrders");
+  if(!box) return;
 
   box.innerHTML="<h3>My Number Orders</h3>";
 
@@ -1828,32 +1822,42 @@ async function loadCustomerOrders(){
    code.textContent="SMS code: "+(order.verification_code||"Waiting for SMS");
 
    item.append(title,phone,status,code);
-const checkButton=document.createElement("button");
-checkButton.textContent="Check SMS";
-checkButton.onclick=async()=>{
- try{
-    const result=await api("/api/order/check","POST",{
-   order_id:order.id
-  });
 
-  await loadCustomerOrders();
+   const checkButton=document.createElement("button");
+   checkButton.textContent="Check SMS";
+   checkButton.disabled=!order.supplier_order_id||order.payment_status!=="paid";
+   checkButton.style.opacity=checkButton.disabled?"0.5":"1";
 
-  if(result.sms_code){
-   showMessage("SMS code received: "+result.sms_code);
-  }else{
-   showMessage(result.message||"No SMS received yet.");
-  }
- }catch(e){
-  showMessage(e.message);
- }
-};
-item.appendChild(checkButton);
+   checkButton.onclick=async()=>{
+    checkButton.disabled=true;
+
+    try{
+     const result=await api("/api/order/check","POST",{
+      order_id:order.id
+     });
+
+     await loadCustomerOrders();
+
+     if(result.sms_code){
+      showMessage("SMS code received: "+result.sms_code);
+     }else{
+      showMessage(result.message||"No SMS received yet.");
+     }
+    }catch(e){
+     showMessage(e.message);
+     checkButton.disabled=false;
+     checkButton.style.opacity="1";
+    }
+   };
+
+   item.appendChild(checkButton);
    box.appendChild(item);
   }
  }catch(e){
   console.error("Order history:",e);
  }
 }
+
 async function buyNumber(){
  const product=$("product").value.trim().toLowerCase();
  if(!product) return showMessage("Enter a product name first.");

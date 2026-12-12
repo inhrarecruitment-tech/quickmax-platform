@@ -771,7 +771,6 @@ footer{
 .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:25px}
 .home-section{padding:65px 0 35px}
 .home-services{
- .home-services{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
  gap:20px;
@@ -1379,10 +1378,10 @@ function initCountries(){
 async function checkProducts(){
  const container=$("products");
 
- container.innerHTML=`
-  <div class="marketplace-empty">
-   <p>Loading available services...</p>
-  </div>`;
+ container.innerHTML =
+  '<div class="marketplace-empty">' +
+  '<p>Loading available services...</p>' +
+  '</div>';
 
  try{
   const data=await api(

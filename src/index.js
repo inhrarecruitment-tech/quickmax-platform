@@ -1475,6 +1475,9 @@ function initCountries(){
     option.textContent = countryFlag(code) + " " + name;
     $("country").appendChild(option);
   }
+
+  $("country").onchange = checkProducts;
+  checkProducts();
 }
 
 function serviceLogo(name){

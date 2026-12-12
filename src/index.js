@@ -117,18 +117,33 @@ async function ensureAccount(request,env) {
   return {customer:created?.[0]};
 }
 
+
 async function fiveSim(env,path) {
-  if(!env.FIVESIM_API_KEY) throw new Error("5SIM_API_KEY is not configured.");
+  if(!env.FIVESIM_API_KEY)
+    throw new Error("5SIM_API_KEY is not configured.");
+
   const response=await fetch(`https://5sim.net/v1/${path}`,{
+    method:"GET",
     headers:{
       Authorization:`Bearer ${env.FIVESIM_API_KEY}`,
       Accept:"application/json"
     }
   });
+
   const text=await response.text();
+
   let data;
-  try{data=text?JSON.parse(text):{}}catch{data={message:text}}
-  if(!response.ok) throw new Error(data.message||`5SIM returned ${response.status}`);
+  try {
+    data=text?JSON.parse(text):{};
+  } catch {
+    data={message:"Invalid response received from 5SIM."};
+  }
+
+  if(!response.ok) {
+    const message=String(data.message||data.error||"5SIM request failed.");
+    throw new Error(message.slice(0,250));
+  }
+
   return data;
 }
 

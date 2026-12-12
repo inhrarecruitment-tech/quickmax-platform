@@ -1823,6 +1823,26 @@ async function loadCustomerOrders(){
    code.textContent="SMS code: "+(order.verification_code||"Waiting for SMS");
 
    item.append(title,phone,status,code);
+const checkButton=document.createElement("button");
+checkButton.textContent="Check SMS";
+checkButton.onclick=async()=>{
+ try{
+    const result=await api("/api/order/check","POST",{
+   order_id:order.id
+  });
+
+  await loadCustomerOrders();
+
+  if(result.sms_code){
+   showMessage("SMS code received: "+result.sms_code);
+  }else{
+   showMessage(result.message||"No SMS received yet.");
+  }
+ }catch(e){
+  showMessage(e.message);
+ }
+};
+item.appendChild(checkButton);
    box.appendChild(item);
   }
  }catch(e){

@@ -250,13 +250,11 @@ if(path==="/api/5sim/products"&&method==="GET") {
             :automaticPrice;
 
         return {
-          name,
-          Category:item.Category??item.category??"activation",
-          Qty:item.Qty??item.qty??0,
-          Price:supplierCost,
-          supplier_price_usd:supplierCost,
-          selling_price_ghs:sellingPrice
-        };
+  name,
+  Category:item.Category??item.category??"activation",
+  Qty:item.Qty??item.qty??0,
+  selling_price_ghs:sellingPrice
+};
       })
       .filter(Boolean);
 

@@ -1972,12 +1972,7 @@ export default {
         }),{headers:{"content-type":"application/manifest+json"}});
       }
 
-      return new Response(pageHtml(),{
-        headers:{
-          "content-type":"text/html; charset=utf-8",
-          "cache-control":"no-store"
-        }
-      });
+      return await env.ASSETS.fetch(request);
     }catch(error){
       return json({error:error.message||"Unexpected server error."},500);
     }

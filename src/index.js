@@ -570,7 +570,7 @@ if(path==="/api/order/check"&&method==="POST") {
     return json({error:"Invalid order ID."},400);
 
   const orders=await db(env,"qm2_orders",{
-    query:`select=id,customer_id,service,phone,supplier_order_id,supplier_status,verification_code,status,payment_status& id=eq.${encodeURIComponent(orderId)}&customer_id=eq.${customer.id}&limit=1`
+    query:`select=id,customer_id,service,phone,supplier_order_id,supplier_status,verification_code,status,payment_status&id=eq.${encodeURIComponent(orderId)}&customer_id=eq.${customer.id}&limit=1`
   });
 
   const order=orders?.[0];

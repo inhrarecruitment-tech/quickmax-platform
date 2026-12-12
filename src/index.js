@@ -539,7 +539,24 @@ if(path==="/api/order/verify"&&method==="POST") {
     message:"Your number has been ordered."
   });
 }
+if(path==="/api/customer/orders"&&method==="GET") {
+  const customer=await getCustomer(request,env);
 
+  if(!customer)
+    return json({error:"Please log in."},401);
+
+  const orders=await db(env,"qm2_orders",{
+    query:
+      "select=id,service,country,country_code,operator,product,phone,status,payment_status,verification_code,created_at"+
+      "&customer_id=eq."+encodeURIComponent(customer.id)+
+      "&order=created_at.desc&limit=50"
+  });
+
+  return json({
+    success:true,
+    orders:orders||[]
+  });
+}
   
 if(path==="/api/order/check"&&method==="POST") {
   const customer=await getCustomer(request,env);
@@ -1764,6 +1781,52 @@ async function checkProducts(){
    '<p></p>'+
    '</div>';
   container.querySelector("p").textContent=e.message;
+ }
+}
+async function loadCustomerOrders(){
+ try{
+  const data=await api("/api/customer/orders");
+  const orders=Array.isArray(data.orders)?data.orders:[];
+
+  let box=document.getElementById("customerOrders");
+
+  if(!box){
+   box=document.createElement("section");
+   box.id="customerOrders";
+   box.style.cssText=
+    "margin:20px 0;padding:18px;background:#101d30;color:white;border-radius:14px;";
+   document.body.appendChild(box);
+  }
+
+  box.innerHTML="<h3>My Number Orders</h3>";
+
+  if(!orders.length){
+   box.innerHTML+="<p>You have no number orders yet.</p>";
+   return;
+  }
+
+  for(const order of orders){
+   const item=document.createElement("div");
+   item.style.cssText=
+    "padding:14px;margin:12px 0;background:#172941;border-radius:10px;";
+
+   const title=document.createElement("strong");
+   title.textContent=order.country+" - "+order.product;
+
+   const phone=document.createElement("p");
+   phone.textContent="Phone: "+(order.phone||"Waiting for number");
+
+   const status=document.createElement("p");
+   status.textContent="Status: "+(order.status||"Pending");
+
+   const code=document.createElement("p");
+   code.textContent="SMS code: "+(order.verification_code||"Waiting for SMS");
+
+   item.append(title,phone,status,code);
+   box.appendChild(item);
+  }
+ }catch(e){
+  console.error("Order history:",e);
  }
 }
 async function buyNumber(){

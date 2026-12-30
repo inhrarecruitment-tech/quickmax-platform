@@ -447,7 +447,7 @@
             ${renderFaqSection()}
           </div>
         </section>
-        <footer class="l-footer"><div class="l-footer-in">${BRAND_HORIZONTAL(true)}<div style="font-size:12.5px;color:#94A3B8;">Support: ${esc(wa)} • ${esc(mail)} • © ${new Date().getFullYear()} QuickMax</div></div></footer>
+        <footer class="l-footer"><div class="l-footer-in">${BRAND_HORIZONTAL(true)}<div style="font-size:12.5px;color:#94A3B8;">Support: ${esc(wa)} • ${esc(SECONDARY_WA)} • ${esc(mail)} • © ${new Date().getFullYear()} QuickMax</div></div></footer>
       `;
     }
 
@@ -695,7 +695,7 @@
 
     function renderDepositConfirmation() {
       const d = state.depositDraft;
-      if (!d) return '<div class="card"><h2>No receipt submitted</h2><p style="color:var(--muted);margin:8px 0 14px;">Please complete the deposit form first.</p><button class="btn btn-primary" onclick="nav(\\'deposit\\')">Return to Deposit</button></div>';
+      if (!d) return '<div class="card"><h2>No receipt submitted</h2><p style="color:var(--muted);margin:8px 0 14px;">Please complete the deposit form first.</p><button class="btn btn-primary" onclick="nav(&quot;deposit&quot;)">Return to Deposit</button></div>';
       return [
         '<div class="page-head"><div><h1>Receipt Submitted</h1><p>Your next step is to send the receipt to QuickMax on WhatsApp.</p></div></div>',
         '<div class="card" style="max-width:720px;margin:0 auto;"><div class="notice blue"><strong>Action required — WhatsApp notification.</strong> Your receipt details are ready. Choose one support number below, attach the original receipt file (<strong>' + esc(d.fileName) + '</strong>) in WhatsApp, then press <strong>Send</strong>.</div>',
@@ -708,7 +708,7 @@
         '<div style="display:grid;gap:10px;margin-top:18px;"><a class="btn btn-wa" style="width:100%;" target="_blank" rel="noopener noreferrer" href="' + depositWhatsAppLink(OFFICIAL_WA) + '">' + IC.whatsapp + ' Send notification to +1 614 698 9575</a>',
         '<a class="btn btn-wa" style="width:100%;" target="_blank" rel="noopener noreferrer" href="' + depositWhatsAppLink(SECONDARY_WA) + '">' + IC.whatsapp + ' Send notification to +233 24 953 0892</a></div>',
         '<div class="notice" style="margin:16px 0 0;">Status: <strong>Awaiting manual verification.</strong> The WhatsApp message does not confirm payment. QuickMax staff must verify the transaction before any balance is credited. The selected receipt file is not attached automatically; add it in WhatsApp before sending.</div>',
-        '<button class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="state.depositDraft=null;state.depositReceiptFile=null;nav(\\'deposit\\')">Submit another deposit</button></div>'
+        '<button class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="state.depositDraft=null;state.depositReceiptFile=null;nav(&quot;deposit&quot;)">Submit another deposit</button></div>'
       ].join('');
     }
 

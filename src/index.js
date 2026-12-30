@@ -14,6 +14,7 @@ const EUROPE = [
 
 const SUPPORT = {
   whatsapp: "+16146989575",
+  whatsapp_secondary: "+233249530892",
   email: "Inhra.recruitment@gmail.com",
   hours: "Mon-Sat, 8:00 AM - 8:00 PM GMT"
 };

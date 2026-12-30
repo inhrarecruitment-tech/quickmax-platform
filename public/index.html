@@ -246,6 +246,7 @@
     ];
 
     const OFFICIAL_WA = "+16146989575";
+    const SECONDARY_WA = "+233249530892";
     const OFFICIAL_EMAIL = "Inhra.recruitment@gmail.com";
 
     const state = {
@@ -253,14 +254,14 @@
       config: {
         currencySymbol: "GH₵", paystackPublicKey: "", paystackConfigured: false,
         dataStorefrontUrl: "https://quickmax.datagod.store", dataCatalog: {},
-        referralRewardGhs: 10, supportInfo: { whatsapp: OFFICIAL_WA, email: OFFICIAL_EMAIL, hours: "Mon-Sat, 8:00 AM - 8:00 PM GMT" }
+        referralRewardGhs: 10, supportInfo: { whatsapp: OFFICIAL_WA, whatsapp_secondary: SECONDARY_WA, email: OFFICIAL_EMAIL, hours: "Mon-Sat, 8:00 AM - 8:00 PM GMT" }
       },
       user: null, route: "dashboard",
       countries: [], selectedCountrySlug: "england", countrySearch: "", serviceSearch: "", products: [], loadingProducts: false, selectedProduct: null,
       vnTab: "marketplace", orders: [], smsList: [], referrals: null, tickets: [],
       admin: null, supplierStatus: null, adminPricingRows: [], adminCountryFilter: "england",
       selectedNetwork: "MTN Ghana", selectedBundleId: "mtn-5", bundleSearch: "", bundleSort: "default",
-      openFaqIdx: 0, deferredInstallPrompt: null, appInstalled: false,
+      openFaqIdx: 0, deferredInstallPrompt: null, appInstalled: false, depositDraft: null, depositReceiptFile: null,
       pendingRefCode: new URLSearchParams(location.search).get("ref") || ""
     };
 
@@ -468,6 +469,11 @@
           <div class="stat-box"><small>Referral Rewards</small><strong class="tabular" style="color:#60A5FA;">${ghs(state.referrals?.totalEarnedGhs || 0)}</strong></div>
         </div></section>
         <div class="grid-2">
+          <button class="card card-hover" style="text-align:left;" onclick="nav('deposit')">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;"><span class="icon-badge ib-blue">${IC.data}</span><div><h3>Manual Deposit</h3><span style="font-size:12px;color:var(--muted);">Upload receipt • WhatsApp verification</span></div></div>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Submit your payment details and send your receipt to QuickMax support for manual review.</p>
+            <span class="link-btn">Open Deposit Page &rarr;</span>
+          </button>
           <button class="card card-hover" style="text-align:left;" onclick="nav('virtual-numbers')">
             <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;"><span class="icon-badge ib-dark">${IC.sim}</span><div><h3>Virtual Numbers</h3><span style="font-size:12px;color:var(--muted);">Paystack GH₵ Checkout</span></div></div>
             <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">Buy live WhatsApp, Telegram & verification numbers and read incoming SMS.</p>
@@ -632,6 +638,80 @@
     }
     async function saveProf(e) { e.preventDefault(); const d = await api("/api/account/profile", { method: "PUT", body: JSON.stringify({ name: pName.value, phone: pPhone.value }) }); state.user = d.user; toast("Saved."); render(); }
 
+    // ---------- MANUAL DEPOSIT (NO PAYMENT API) ----------
+    function renderDeposit() {
+      return [
+        '<div class="page-head"><div><h1>Manual Deposit</h1><p>Submit your payment details and send your receipt for manual verification.</p></div></div>',
+        '<div class="notice blue"><strong>Before you pay:</strong> Contact QuickMax support to obtain the current Mobile Money recipient details. Do not send money to an unverified number. This page does not process or automatically confirm payments.</div>',
+        '<div class="two-col"><div class="card"><h3 style="margin-bottom:6px;">Deposit details</h3><p style="font-size:13px;color:var(--muted);margin-bottom:16px;">Complete the form after making your transfer using the recipient details confirmed by support.</p>',
+        '<form onsubmit="submitDepositReceipt(event)"><div class="field"><label>Amount sent (GH₵)</label><input class="input" id="depAmount" type="number" min="1" step="0.01" placeholder="e.g. 50.00" required /></div>',
+        '<div class="field"><label>Mobile Money network</label><select class="select" id="depNetwork" required><option value="">Choose network</option><option>MTN Mobile Money</option><option>Telecel Cash</option><option>AT Money</option><option>Other</option></select></div>',
+        '<div class="field"><label>Your sending number</label><input class="input" id="depSender" type="tel" placeholder="e.g. 024 XXX XXXX" required /></div>',
+        '<div class="field"><label>Transaction ID / reference</label><input class="input" id="depReference" maxlength="100" placeholder="Enter the transaction reference" required /></div>',
+        '<div class="field"><label>Payment receipt (image or PDF)</label><input class="input" id="depReceipt" type="file" accept="image/*,.pdf" required /><small style="color:var(--muted);font-size:12px;">Maximum file size: 8 MB. You must attach this same file in WhatsApp after the chat opens.</small></div>',
+        '<button class="btn btn-primary" type="submit" style="width:100%;">Submit Receipt & Continue</button></form></div>',
+        '<div class="card"><h3 style="margin-bottom:10px;">How it works</h3><ol style="padding-left:20px;color:var(--muted);font-size:13px;line-height:1.8;"><li>Contact support to confirm the correct payment recipient details.</li><li>Make your Mobile Money payment.</li><li>Fill in the transfer details and select your receipt.</li><li>Submit to open the confirmation page.</li><li>Choose a WhatsApp support number, attach your receipt, and press <strong>Send</strong>.</li></ol>',
+        '<div class="notice" style="margin:14px 0 0;"><strong>Important:</strong> A WhatsApp message or receipt is not proof that funds have cleared. Your deposit remains pending until a QuickMax team member verifies it manually. Your balance will not be credited automatically.</div></div></div>'
+      ].join('');
+    }
+
+    function submitDepositReceipt(event) {
+      event.preventDefault();
+      const file = document.getElementById('depReceipt').files?.[0];
+      if (!file) return toast('Please select your payment receipt.');
+      if (file.size > 8 * 1024 * 1024) return toast('Receipt must be 8 MB or smaller.');
+      const amount = Number(document.getElementById('depAmount').value);
+      if (!Number.isFinite(amount) || amount <= 0) return toast('Enter a valid deposit amount.');
+      state.depositDraft = {
+        amount: amount.toFixed(2),
+        network: document.getElementById('depNetwork').value,
+        sender: document.getElementById('depSender').value.trim(),
+        reference: document.getElementById('depReference').value.trim(),
+        fileName: file.name,
+        email: state.user?.email || 'Not provided'
+      };
+      state.depositReceiptFile = file;
+      state.route = 'deposit-confirmation';
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function depositWhatsAppLink(number) {
+      const d = state.depositDraft;
+      if (!d) return waLink(number);
+      const message = [
+        'Hello QuickMax Support, I have submitted a manual deposit for verification.',
+        'Account email: ' + d.email,
+        'Amount sent: GH₵' + d.amount,
+        'Network: ' + d.network,
+        'Sender number: ' + d.sender,
+        'Transaction reference: ' + d.reference,
+        'Receipt file to attach: ' + d.fileName,
+        'Status: Awaiting manual verification.',
+        'This message does not confirm payment or automatic account credit.'
+      ].join('\n');
+      return waLink(number) + '?text=' + encodeURIComponent(message);
+    }
+
+    function renderDepositConfirmation() {
+      const d = state.depositDraft;
+      if (!d) return '<div class="card"><h2>No receipt submitted</h2><p style="color:var(--muted);margin:8px 0 14px;">Please complete the deposit form first.</p><button class="btn btn-primary" onclick="nav(\\'deposit\\')">Return to Deposit</button></div>';
+      return [
+        '<div class="page-head"><div><h1>Receipt Submitted</h1><p>Your next step is to send the receipt to QuickMax on WhatsApp.</p></div></div>',
+        '<div class="card" style="max-width:720px;margin:0 auto;"><div class="notice blue"><strong>Action required — WhatsApp notification.</strong> Your receipt details are ready. Choose one support number below, attach the original receipt file (<strong>' + esc(d.fileName) + '</strong>) in WhatsApp, then press <strong>Send</strong>.</div>',
+        '<h3 style="margin-bottom:12px;">Deposit summary</h3>',
+        '<div class="sum-row" style="color:var(--muted);border-color:var(--border);"><span>Account</span><strong style="color:var(--text);">' + esc(d.email) + '</strong></div>',
+        '<div class="sum-row" style="color:var(--muted);border-color:var(--border);"><span>Amount</span><strong style="color:var(--text);">GH₵' + esc(d.amount) + '</strong></div>',
+        '<div class="sum-row" style="color:var(--muted);border-color:var(--border);"><span>Network</span><strong style="color:var(--text);">' + esc(d.network) + '</strong></div>',
+        '<div class="sum-row" style="color:var(--muted);border-color:var(--border);"><span>Transaction reference</span><strong style="color:var(--text);">' + esc(d.reference) + '</strong></div>',
+        '<div class="sum-row" style="color:var(--muted);border-color:var(--border);"><span>Receipt file</span><strong style="color:var(--text);">' + esc(d.fileName) + '</strong></div>',
+        '<div style="display:grid;gap:10px;margin-top:18px;"><a class="btn btn-wa" style="width:100%;" target="_blank" rel="noopener noreferrer" href="' + depositWhatsAppLink(OFFICIAL_WA) + '">' + IC.whatsapp + ' Send notification to +1 614 698 9575</a>',
+        '<a class="btn btn-wa" style="width:100%;" target="_blank" rel="noopener noreferrer" href="' + depositWhatsAppLink(SECONDARY_WA) + '">' + IC.whatsapp + ' Send notification to +233 24 953 0892</a></div>',
+        '<div class="notice" style="margin:16px 0 0;">Status: <strong>Awaiting manual verification.</strong> The WhatsApp message does not confirm payment. QuickMax staff must verify the transaction before any balance is credited. The selected receipt file is not attached automatically; add it in WhatsApp before sending.</div>',
+        '<button class="btn btn-outline" style="width:100%;margin-top:12px;" onclick="state.depositDraft=null;state.depositReceiptFile=null;nav(\\'deposit\\')">Submit another deposit</button></div>'
+      ].join('');
+    }
+
     function renderSupport() {
       const sup = state.config.supportInfo || {}, wa = sup.whatsapp || OFFICIAL_WA, mail = sup.email || OFFICIAL_EMAIL;
       return `
@@ -639,6 +719,9 @@
         <div class="grid-2" style="margin-bottom:18px;">
           <div class="card card-hover"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><span class="icon-badge ib-wa">${IC.whatsapp}</span><div><h3>WhatsApp Support</h3><span style="font-size:13px;color:var(--muted);">${esc(wa)}</span></div></div><a href="${waLink(wa)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;">${IC.whatsapp} WhatsApp Support</a></div>
           <div class="card card-hover"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><span class="icon-badge ib-blue">${IC.email}</span><div><h3>Email Support</h3><span style="font-size:13px;color:var(--muted);">${esc(mail)}</span></div></div><a href="mailto:${esc(mail)}" class="btn btn-primary" style="width:100%;">${IC.email} Email Support</a></div>
+        </div>
+        <div class="grid-2" style="margin-bottom:18px;">
+          <div class="card card-hover"><div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;"><span class="icon-badge ib-wa">${IC.whatsapp}</span><div><h3>WhatsApp Support 2</h3><span style="font-size:13px;color:var(--muted);">${SECONDARY_WA}</span></div></div><a href="${waLink(SECONDARY_WA)}" target="_blank" rel="noopener noreferrer" class="btn btn-wa" style="width:100%;">${IC.whatsapp} Chat on WhatsApp</a></div>
         </div>
         <div class="two-col">${renderFaqSection()}<div class="card"><h3 style="margin-bottom:10px;">Send Support Inquiry</h3><form onsubmit="submitTicket(event)"><div class="field"><label>Subject</label><input class="input" id="tSub" required /></div><div class="field"><label>Message</label><textarea class="textarea" id="tMsg" rows="3" required></textarea></div><button class="btn btn-dark" style="width:100%;">Submit Inquiry</button></form>${state.tickets.length ? `<div style="margin-top:14px;">${state.tickets.map(t => `<div style="padding:6px 0;font-size:12.5px;border-bottom:1px solid var(--subtle);">${esc(t.subject)} <span class="status s-warn">${esc(t.status)}</span></div>`).join("")}</div>` : ""}</div></div>
       `;
@@ -680,8 +763,8 @@
       detectInstalled();
       const root = document.getElementById("root");
       if (!state.user) { root.innerHTML = renderLanding(); return; }
-      const views = { dashboard: renderDashboard, "virtual-numbers": renderVirtualNumbers, data: renderDataServices, referrals: renderReferrals, account: renderAccount, support: renderSupport, admin: renderAdmin };
-      const navs = [["dashboard","Overview",IC.home],["virtual-numbers","Virtual Numbers",IC.sim],["data","Data Services",IC.data],["referrals","Referrals",IC.gift],["account","My Account",IC.user],["support","Support",IC.email]];
+      const views = { dashboard: renderDashboard, deposit: renderDeposit, "deposit-confirmation": renderDepositConfirmation, "virtual-numbers": renderVirtualNumbers, data: renderDataServices, referrals: renderReferrals, account: renderAccount, support: renderSupport, admin: renderAdmin };
+      const navs = [["dashboard","Overview",IC.home],["deposit","Deposit",IC.data],["virtual-numbers","Virtual Numbers",IC.sim],["data","Data Services",IC.data],["referrals","Referrals",IC.gift],["account","My Account",IC.user],["support","Support",IC.email]];
       if (state.user.isAdmin) navs.push(["admin", "Owner Admin", IC.admin]);
 
       root.innerHTML = `

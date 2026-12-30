@@ -556,6 +556,89 @@ async function api(req,env) {
   if(!session) return json({error:"Please log in."},401);
   const c=session.customer;
 
+  if(p==="/api/deposits/upload"&&m==="POST") {
+    const serviceKey=env.SUPABASE_SERVICE_ROLE_KEY;
+    if(!serviceKey)
+      return json({error:"Receipt storage is not configured. Contact QuickMax support."},503);
+
+    const form=await req.formData();
+    const file=form.get("receipt");
+    if(!file||typeof file.arrayBuffer!=="function")
+      return json({error:"Choose a receipt image or PDF."},400);
+
+    const allowed=["image/jpeg","image/png","image/webp","application/pdf"];
+    if(!allowed.includes(file.type))
+      return json({error:"Receipt must be a JPG, PNG, WEBP or PDF file."},400);
+    if(file.size<=0||file.size>8*1024*1024)
+      return json({error:"Receipt must be larger than 0 bytes and no more than 8 MB."},400);
+
+    const bucket="qm2-deposit-receipts";
+    const storageHeaders={
+      apikey:serviceKey,
+      Authorization:"Bearer "+serviceKey
+    };
+    const bucketCheck=await fetch(SUPABASE_URL+"/storage/v1/bucket/"+bucket,{
+      headers:storageHeaders
+    });
+
+    if(bucketCheck.status===404) {
+      const created=await fetch(SUPABASE_URL+"/storage/v1/bucket",{
+        method:"POST",
+        headers:{...storageHeaders,"Content-Type":"application/json"},
+        body:JSON.stringify({
+          id:bucket,
+          name:bucket,
+          public:false,
+          file_size_limit:8*1024*1024,
+          allowed_mime_types:allowed
+        })
+      });
+      if(!created.ok&&created.status!==409)
+        throw new Error("Could not prepare private receipt storage.");
+    } else if(!bucketCheck.ok) {
+      throw new Error("Could not check private receipt storage.");
+    }
+
+    const original=safe(file.name,100).replace(/[^a-zA-Z0-9._-]/g,"_")||"receipt";
+    const objectPath=session.user.id+"/"+Date.now()+"-"+crypto.randomUUID()+"-"+original;
+    const encodedPath=objectPath.split("/").map(enc).join("/");
+    const uploaded=await fetch(SUPABASE_URL+"/storage/v1/object/"+bucket+"/"+encodedPath,{
+      method:"POST",
+      headers:{
+        ...storageHeaders,
+        "Content-Type":file.type,
+        "x-upsert":"false"
+      },
+      body:await file.arrayBuffer()
+    });
+
+    if(!uploaded.ok) {
+      const detail=await uploaded.json().catch(()=>({}));
+      throw new Error(detail.message||"Receipt upload failed. Please try again.");
+    }
+
+    const signed=await fetch(SUPABASE_URL+"/storage/v1/object/sign/"+bucket+"/"+encodedPath,{
+      method:"POST",
+      headers:{...storageHeaders,"Content-Type":"application/json"},
+      body:JSON.stringify({expiresIn:604800})
+    });
+    const signedData=await signed.json().catch(()=>({}));
+    if(!signed.ok||!(signedData.signedURL||signedData.signedUrl))
+      throw new Error("Receipt uploaded, but a secure sharing link could not be created. Contact support.");
+
+    const signedPath=signedData.signedURL||signedData.signedUrl;
+    const receiptUrl=signedPath.startsWith("http")
+      ?signedPath
+      :SUPABASE_URL+"/storage/v1"+(signedPath.startsWith("/")?signedPath:"/"+signedPath);
+
+    return json({
+      success:true,
+      receiptUrl,
+      fileName:original,
+      expiresInSeconds:604800
+    });
+  }
+
   if(p==="/api/marketplace/countries"&&m==="GET") {
     const disabled=await setting(env,"disabled_countries",[]);
 

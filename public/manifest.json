@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "QuickMax",
+  "short_name": "QuickMax",
+  "description": "QuickMax virtual numbers and Ghana data services",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#F8FAFC",
+  "theme_color": "#090D16",
+  "icons": [
+    {
+      "src": "/icons/quickmax.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/quickmax.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

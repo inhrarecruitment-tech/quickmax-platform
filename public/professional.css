@@ -44,3 +44,38 @@ section{padding:82px 0}
 @media(max-width:1000px){.links{gap:12px}.links a{font-size:10px}.wrap{width:calc(100% - 42px)}}
 @media(max-width:760px){.wrap{width:calc(100% - 36px)}.nav{min-height:72px}.hero{padding:58px 0}.hero:after{width:320px;height:320px;right:-190px;top:-120px}h1{font-size:clamp(39px,10vw,52px);letter-spacing:-1.9px}.lead{font-size:15px}section{padding:58px 0}.intro{margin-bottom:28px}.card{padding:25px}.split{gap:28px}.panel{padding:29px}.cta-band{padding:30px}.home-hero{gap:30px}.hero-card{padding:25px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+
+/* Premium editorial layer: page-specific photographic identities */
+.hero{background-position:center;background-size:cover}
+.page-home .hero{background-image:linear-gradient(90deg,rgba(5,20,39,.93) 0%,rgba(8,30,55,.82) 52%,rgba(8,30,55,.46) 100%),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=2000&q=85");background-position:center 42%;border:0}
+.page-home .hero:after{border-color:#ffffff1c;box-shadow:0 0 0 48px #ffffff08,0 0 0 96px #ffffff05}
+.page-home .eyebrow{color:#c6d9ec}.page-home h1{color:#fff}.page-home h1 span{color:#a9c9e8}.page-home .lead{color:#e0e8f0}.page-home .trustline{color:#d0dce7}
+.page-home .hero-card{background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
+.page-about .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.62)),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85")}
+.page-opportunities .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1800&q=85")}
+.page-industries .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1581091226825-a6a2a5ee158?auto=format&fit=crop&w=1800&q=85")}
+.page-candidates .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1800&q=85")}
+.page-employers .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=85")}
+.page-standards .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1800&q=85")}
+.page-contact .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&w=1800&q=85")}
+.page-about .hero,.page-opportunities .hero,.page-industries .hero,.page-candidates .hero,.page-employers .hero,.page-standards .hero,.page-contact .hero{padding:86px 0 88px;min-height:340px;display:flex;align-items:center}
+.page-about .hero h1,.page-opportunities .hero h1,.page-industries .hero h1,.page-candidates .hero h1,.page-employers .hero h1,.page-standards .hero h1,.page-contact .hero h1{color:#fff;max-width:850px}
+.page-about .hero .lead,.page-opportunities .hero .lead,.page-industries .hero .lead,.page-candidates .hero .lead,.page-employers .hero .lead,.page-standards .hero .lead,.page-contact .hero .lead{color:#e0e8f0}
+.page-about .hero .eyebrow,.page-opportunities .hero .eyebrow,.page-industries .hero .eyebrow,.page-candidates .hero .eyebrow,.page-employers .hero .eyebrow,.page-standards .hero .eyebrow,.page-contact .hero .eyebrow{color:#c6d9ec}
+.page-about .crumb,.page-opportunities .crumb,.page-industries .crumb,.page-candidates .crumb,.page-employers .crumb,.page-standards .crumb,.page-contact .crumb{color:#d3deea}
+.page-about .crumb a,.page-opportunities .crumb a,.page-industries .crumb a,.page-candidates .crumb a,.page-employers .crumb a,.page-standards .crumb a,.page-contact .crumb a{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.page-home .hero{padding:92px 0 94px}
+.page-home .home-hero{gap:72px}
+.page-home .hero-actions .btn.secondary{color:#fff;border-color:#ffffff88;background:#ffffff12}
+.page-home .hero-actions .btn.secondary:hover{background:#ffffff25}
+.page-home .hero-card .journey{border-color:#e7edf3}
+.page-home section:not(.hero){position:relative}
+.page-home .card,.page-about .card,.page-candidates .card,.page-standards .card{min-height:100%}
+.page-home .home-feature{min-height:130px}
+.page-home .soft,.page-about .soft,.page-opportunities .soft,.page-industries .soft,.page-candidates .soft,.page-employers .soft,.page-standards .soft,.page-contact .soft{background:linear-gradient(180deg,#f4f7fa,#eef3f7)}
+.list-item{position:relative;overflow:hidden}
+.list-item:after{content:"";position:absolute;left:0;bottom:0;width:0;height:2px;background:var(--red);transition:width .25s}
+.list-item:hover:after{width:100%}
+.card .index{display:flex;align-items:center;gap:10px}
+.card .index:after{content:"";height:1px;width:28px;background:#d7e0e9}
+@media(max-width:760px){.page-home .hero{padding:60px 0;background-position:57% center}.page-home .home-hero{gap:30px}.page-about .hero,.page-opportunities .hero,.page-industries .hero,.page-candidates .hero,.page-employers .hero,.page-standards .hero,.page-contact .hero{min-height:300px;padding:62px 0}.page-home .hero-card{box-shadow:0 16px 42px #0002}}

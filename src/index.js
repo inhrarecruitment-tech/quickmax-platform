@@ -13,7 +13,7 @@ export default {
     headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
     headers.set("X-Frame-Options", "DENY");
     headers.set("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
-    headers.set("Cache-Control", request.url.endsWith(".html") ? "no-cache" : "public, max-age=3600");
+    headers.set("Cache-Control", (new URL(request.url).pathname === "/" || new URL(request.url).pathname.endsWith(".html")) ? "no-cache" : "public, max-age=3600");
 
     return new Response(response.body, {
       status: response.status,

@@ -53,7 +53,7 @@ section{padding:82px 0}
 .page-home .hero-card{background:rgba(255,255,255,.96);backdrop-filter:blur(12px)}
 .page-about .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.62)),url("https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&w=1800&q=85")}
 .page-opportunities .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&w=1800&q=85")}
-.page-industries .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1581091226825-a6a2a5ee158?auto=format&fit=crop&w=1800&q=85")}
+.page-industries .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1581091226825-a6a2a5ee158a?auto=format&fit=crop&w=1800&q=85")}
 .page-candidates .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1551836022-d5d88e9218df?auto=format&fit=crop&w=1800&q=85")}
 .page-employers .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=85")}
 .page-standards .hero{background-image:linear-gradient(90deg,rgba(7,25,46,.91),rgba(7,25,46,.58)),url("https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?auto=format&fit=crop&w=1800&q=85")}
@@ -104,5 +104,32 @@ section{padding:82px 0}
   }
   .page-home .hero .lead{
     max-width:100%;
+  }
+}
+
+
+/* Consistent photographic hero treatment across all public pages. */
+.page-home .hero,
+.page-about .hero,
+.page-opportunities .hero,
+.page-industries .hero,
+.page-candidates .hero,
+.page-employers .hero,
+.page-standards .hero,
+.page-contact .hero{
+  background-repeat:no-repeat;
+  background-size:cover;
+  background-position:center;
+}
+@media(max-width:760px){
+  .page-about .hero,
+  .page-opportunities .hero,
+  .page-industries .hero,
+  .page-candidates .hero,
+  .page-employers .hero,
+  .page-standards .hero,
+  .page-contact .hero{
+    background-position:center;
+    min-height:280px;
   }
 }

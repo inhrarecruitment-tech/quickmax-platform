@@ -1,30 +1,18 @@
 {
-  "id": "/",
-  "name": "QuickMax",
-  "short_name": "QuickMax",
-  "description": "QuickMax virtual numbers and Ghana data services",
+  "name": "QuickRecruitment",
+  "short_name": "QuickRecruitment",
+  "description": "Connecting Talent to Opportunity.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "display_override": [
-    "standalone",
-    "minimal-ui"
-  ],
-  "orientation": "portrait-primary",
-  "background_color": "#F8FAFC",
-  "theme_color": "#090D16",
+  "background_color": "#ffffff",
+  "theme_color": "#102b4e",
   "icons": [
     {
-      "src": "/icons/quickmax.svg",
+      "src": "/icons/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
-    },
-    {
-      "src": "/icons/quickmax.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "maskable"
     }
   ]
 }

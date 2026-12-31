@@ -115,6 +115,7 @@
     toggle.addEventListener('click',()=>{const open=panel.classList.toggle('open');toggle.setAttribute('aria-expanded',String(open));toggle.textContent=open?'×':'☰';});
     panel.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{panel.classList.remove('open');toggle.setAttribute('aria-expanded','false');toggle.textContent='☰';}));
     document.getElementById('year').textContent=new Date().getFullYear();
+    if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {})); }
   </script>
 </body>
 </html>

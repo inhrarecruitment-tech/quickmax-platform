@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#102b4e">
+  <meta name="description" content="Explore career areas and learn how QuickRecruitment verifies vacancies and supports candidates through a responsible application process.">
+  <title>Career Opportunities | QuickRecruitment</title>
+  <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.json">
+  <style>
+    :root{--navy:#102b4e;--blue:#2463a6;--red:#b8323c;--ink:#1c2b3a;--muted:#617184;--line:#e3e9ef;--soft:#f4f7fa;--max:1120px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.65}a{color:inherit;text-decoration:none}.wrap{width:min(var(--max),calc(100% - 40px));margin:auto}
+    .top{background:var(--navy);color:#dce7f2;font-size:11px;letter-spacing:.04em}.top .wrap{display:flex;justify-content:space-between;padding:8px 0}.top b{color:white}
+    header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{display:flex;align-items:center;gap:10px;color:var(--navy);font-weight:800;letter-spacing:-.4px}.mark{width:40px;height:40px;background:var(--navy);color:#fff;border-radius:10px;display:grid;place-items:center;font-size:19px;position:relative}.mark:after{content:"";position:absolute;width:8px;height:8px;background:var(--red);right:5px;bottom:5px;border:2px solid var(--navy);border-radius:3px}.brand small{display:block;color:#78889a;font-size:9px;letter-spacing:1.4px}.links{display:flex;gap:24px;font-size:13px;font-weight:650;color:#46586d}.links a:hover{color:var(--blue)}.nav-cta{background:var(--blue);color:white;padding:11px 16px;border-radius:6px;font-size:12px;font-weight:750}
+    .hero{background:linear-gradient(115deg,#f3f7fa,#edf3f8);padding:76px 0 68px}.eyebrow{font-size:11px;letter-spacing:1.7px;text-transform:uppercase;color:var(--blue);font-weight:800}.eyebrow:before{content:"";display:inline-block;width:22px;height:2px;background:var(--red);vertical-align:middle;margin:0 9px 3px 0}h1{font-size:clamp(38px,5vw,58px);line-height:1.1;letter-spacing:-2px;color:var(--navy);max-width:760px;margin:17px 0}.hero p{max-width:700px;color:#5d6f82;font-size:16px;line-height:1.85;margin:0}.crumb{font-size:12px;color:#748397;margin-bottom:27px}.crumb a{color:var(--blue)}
+    section{padding:68px 0}.soft{background:var(--soft)}h2{font-size:clamp(27px,3vw,36px);line-height:1.2;letter-spacing:-1px;color:var(--navy);margin:12px 0}.intro{max-width:680px;margin-bottom:32px}.intro p{color:var(--muted);font-size:14px;line-height:1.8}.notice{border:1px solid #dce5ed;border-radius:12px;background:white;padding:26px;display:flex;gap:17px;align-items:flex-start;box-shadow:0 12px 35px rgba(16,43,78,.04)}.notice-icon{width:40px;height:40px;flex:0 0 40px;border-radius:10px;background:#edf3f8;color:var(--blue);display:grid;place-items:center;font-weight:850}.notice h3{margin:0 0 6px;color:var(--navy);font-size:17px}.notice p{margin:0;color:var(--muted);font-size:13px;line-height:1.8}.tag{display:inline-block;margin-top:14px;border-radius:30px;padding:5px 10px;background:#f7eeee;color:#96353d;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{background:white;border:1px solid var(--line);border-radius:10px;padding:22px}.card .num{font-size:11px;color:var(--red);font-weight:850;letter-spacing:1px}.card h3{color:var(--navy);font-size:16px;margin:9px 0 7px}.card p{color:var(--muted);font-size:12px;line-height:1.75;margin:0}.list{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.sector{padding:15px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13px;font-weight:700;color:#3c5066}.sector span{color:var(--blue);margin-right:8px}
+    .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step}.step{border-top:2px solid #d8e2eb;padding-top:18px;counter-increment:step}.step:before{content:"0" counter(step);font-size:11px;color:var(--red);font-weight:850;letter-spacing:1px}.step h3{font-size:15px;color:var(--navy);margin:10px 0 5px}.step p{font-size:12px;color:var(--muted);line-height:1.75;margin:0}
+    .two{display:grid;grid-template-columns:1fr 1fr;gap:35px;align-items:start}.bullet{padding-left:18px;color:var(--muted);font-size:13px;line-height:2}.bullet li{padding-left:4px}.panel{background:var(--navy);color:white;border-radius:12px;padding:29px}.panel h2{color:white;font-size:25px}.panel p{font-size:13px;color:#c5d3e1;line-height:1.8}.panel a{display:inline-block;background:white;color:var(--navy);padding:10px 15px;border-radius:6px;font-size:12px;font-weight:800;margin-top:8px}
+    footer{background:#0b2039;color:#aebed0;padding:28px 0;font-size:11px}footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}footer a{color:white}
+    @media(max-width:800px){.links{gap:13px}.links a{font-size:11px}.grid{grid-template-columns:1fr 1fr}.list{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+    @media(max-width:560px){.wrap{width:calc(100% - 32px)}.top .wrap{justify-content:center}.top .wrap span:last-child{display:none}.nav{height:66px}.links{display:none}.nav-cta{font-size:11px;padding:10px}.hero{padding:55px 0}.hero p{font-size:14px}section{padding:52px 0}.grid{grid-template-columns:1fr}.notice{padding:19px}.list{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr;gap:23px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  </style>
+</head>
+<body>
+  <div class="top"><div class="wrap"><span><b>QUICKRECRUITMENT</b> &nbsp;·&nbsp; Connecting Talent to Opportunity</span><span>International Recruitment &amp; Career Support</span></div></div>
+  <header><div class="wrap nav">
+    <a class="brand" href="/"><span class="mark">Q</span><span>QuickRecruitment<small>INTERNATIONAL RECRUITMENT</small></span></a>
+    <nav class="links" aria-label="Main navigation"><a href="/">Home</a><a href="/#about">About</a><a href="/#industries">Industries</a><a href="/#employers">For Employers</a></nav>
+    <a class="nav-cta" href="#application-process">Application Process</a>
+  </div></header>
+  <main>
+    <div class="hero"><div class="wrap">
+      <div class="crumb"><a href="/">Home</a> &nbsp;/&nbsp; Career Opportunities</div>
+      <div class="eyebrow">Career opportunities</div>
+      <h1>Find the right opportunity for your next career chapter.</h1>
+      <p>Explore the industries we are preparing to serve and understand how our recruitment process is designed to work. Every vacancy published by QuickRecruitment will be subject to appropriate employer and role verification.</p>
+    </div></div>
+    <section><div class="wrap">
+      <div class="intro"><div class="eyebrow">Current vacancy status</div><h2>Quality and accuracy come before quantity.</h2><p>We believe candidates deserve genuine information—not listings created simply to fill a page.</p></div>
+      <div class="notice"><div class="notice-icon">i</div><div><h3>No verified vacancies are currently published.</h3><p>Our vacancy publication process is being prepared. We will add a role only after the employer identity, job description, location, eligibility requirements, application instructions and permission to advertise have been reviewed. Please do not send personal documents or payments in response to unofficial vacancy messages.</p><span class="tag">Vacancy listings opening in stages</span></div></div>
+    </div></section>
+    <section class="soft" id="industries"><div class="wrap">
+      <div class="intro"><div class="eyebrow">Industry areas</div><h2>Explore the sectors we are developing.</h2><p>Our intended areas of focus include skilled, professional, operational and entry-level opportunities. Industry inclusion does not mean a vacancy or employer partnership is currently available.</p></div>
+      <div class="list">
+        <div class="sector"><span>01</span> Oil &amp; Gas</div><div class="sector"><span>02</span> Manufacturing</div><div class="sector"><span>03</span> Retail</div><div class="sector"><span>04</span> Warehousing</div>
+        <div class="sector"><span>05</span> Construction</div><div class="sector"><span>06</span> Logistics</div><div class="sector"><span>07</span> Hospitality</div><div class="sector"><span>08</span> Agriculture</div>
+        <div class="sector"><span>09</span> Healthcare</div><div class="sector"><span>10</span> Information Technology</div><div class="sector"><span>11</span> Skilled Professions</div><div class="sector"><span>12</span> Entry-level Roles</div>
+      </div>
+    </div></section>
+    <section id="application-process"><div class="wrap">
+      <div class="intro"><div class="eyebrow">The candidate journey</div><h2>A structured process, with clear expectations.</h2><p>When candidate applications open, the journey is intended to follow these stages. Specific requirements will be stated on each verified vacancy.</p></div>
+      <div class="steps">
+        <article class="step"><h3>Review the role</h3><p>Read the full job description, location, eligibility criteria, employment terms and closing date before applying.</p></article>
+        <article class="step"><h3>Prepare your details</h3><p>Prepare an accurate CV and only the supporting information requested for that role.</p></article>
+        <article class="step"><h3>Submit an application</h3><p>Use the official application channel stated on the vacancy page and retain your confirmation.</p></article>
+        <article class="step"><h3>Receive updates</h3><p>Where updates are available, we will communicate the status and any confirmed next steps clearly.</p></article>
+      </div>
+    </div></section>
+    <section class="soft"><div class="wrap two">
+      <div><div class="eyebrow">Prepare with confidence</div><h2>What to have ready before applying.</h2><p style="color:var(--muted);font-size:13px">A well-prepared application helps employers understand your experience. Requirements vary by role, so only provide documents requested through an official, verified process.</p>
+        <ul class="bullet"><li>An up-to-date CV with accurate employment history.</li><li>Relevant qualifications, licences or certificates where required.</li><li>Clear contact details and professional references, if requested.</li><li>Accurate information about skills, experience and availability.</li></ul>
+      </div>
+      <aside class="panel"><div class="eyebrow" style="color:#b8d2ec">Candidate protection</div><h2>Make informed decisions. Stay alert to misleading offers.</h2><p>QuickRecruitment does not guarantee a job, interview, placement or visa. Never pay an individual or unofficial contact claiming to secure a job for you. Review service terms and any applicable fees before making a decision.</p><p>Visa processing is not offered through this website.</p><a href="/#standards">Read our standards</a></aside>
+    </div></section>
+    <section><div class="wrap">
+      <div class="intro"><div class="eyebrow">Important information</div><h2>Transparency at every stage.</h2></div>
+      <div class="grid">
+        <article class="card"><div class="num">01 / VERIFICATION</div><h3>Genuine opportunities</h3><p>Vacancies will be published only after relevant employer details, role information and advertising authority have been checked.</p></article>
+        <article class="card"><div class="num">02 / FEES</div><h3>Clear service terms</h3><p>Any chargeable service, eligibility condition and refund term must be explained before a payment is requested. No payment option is active on this page.</p></article>
+        <article class="card"><div class="num">03 / PRIVACY</div><h3>Responsible information handling</h3><p>Do not submit CVs, identity documents or sensitive information through unofficial channels. Secure application facilities will be introduced when ready.</p></article>
+      </div>
+    </div></section>
+  </main>
+  <footer><div class="wrap"><span>© <span id="year"></span> QuickRecruitment. Connecting Talent to Opportunity.</span><span><a href="/">Return to homepage</a> &nbsp;·&nbsp; Recruitment and career support information</span></div></footer>
+  <script>document.getElementById('year').textContent=new Date().getFullYear();if('serviceWorker'in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));}</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "quickrecruitment-shell-v2";
+const CACHE_NAME = "quickrecruitment-shell-v3";
 const APP_SHELL = [
   "/",
   "/about.html",
@@ -9,6 +9,7 @@ const APP_SHELL = [
   "/standards.html",
   "/contact.html",
   "/manifest.json",
+  "/professional.css",
   "/icons/favicon.svg"
 ];
 
@@ -51,7 +52,7 @@ self.addEventListener("fetch", event => {
     return;
   }
 
-  if (url.pathname.startsWith("/icons/") || url.pathname === "/manifest.json") {
+  if (url.pathname.startsWith("/icons/") || url.pathname === "/manifest.json" || url.pathname.endsWith(".css")) {
     event.respondWith(
       caches.match(request).then(cached => cached || fetch(request).then(response => {
         if (response.ok) {

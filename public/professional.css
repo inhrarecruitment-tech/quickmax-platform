@@ -79,3 +79,30 @@ section{padding:82px 0}
 .card .index{display:flex;align-items:center;gap:10px}
 .card .index:after{content:"";height:1px;width:28px;background:#d7e0e9}
 @media(max-width:760px){.page-home .hero{padding:60px 0;background-position:57% center}.page-home .home-hero{gap:30px}.page-about .hero,.page-opportunities .hero,.page-industries .hero,.page-candidates .hero,.page-employers .hero,.page-standards .hero,.page-contact .hero{min-height:300px;padding:62px 0}.page-home .hero-card{box-shadow:0 16px 42px #0002}}
+
+
+/* Mobile correction: stack the homepage hero into a readable single column. */
+@media (max-width:760px){
+  .page-home .home-hero{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) !important;
+    gap:32px !important;
+    align-items:start;
+  }
+  .page-home .home-hero > div,
+  .page-home .hero-card{
+    width:100%;
+    min-width:0;
+    max-width:none;
+  }
+  .page-home .hero-card{
+    padding:25px;
+  }
+  .page-home .hero h1{
+    max-width:100%;
+    overflow-wrap:normal;
+  }
+  .page-home .hero .lead{
+    max-width:100%;
+  }
+}

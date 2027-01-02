@@ -274,3 +274,12 @@ section{padding:82px 0}
 .page-about .foot-grid,.page-opportunities .foot-grid,.page-candidates .foot-grid,.page-employers .foot-grid,.page-industries .foot-grid,.page-standards .foot-grid,.page-contact .foot-grid{grid-template-columns:1fr 1fr!important;gap:22px}
 .page-about .footer-bottom,.page-opportunities .footer-bottom,.page-candidates .footer-bottom,.page-employers .footer-bottom,.page-industries .footer-bottom,.page-standards .footer-bottom,.page-contact .footer-bottom{display:flex;flex-wrap:wrap;gap:8px}
 }
+
+
+/* Reliable sector-card rendering when external photographs are delayed or unavailable. */
+.sector-card{min-width:0;isolation:isolate;background:linear-gradient(145deg,#31577f 0%,#071d47 100%)}
+.sector-card img{display:block;z-index:0;opacity:1;object-fit:cover;background:linear-gradient(145deg,#31577f,#071d47)}
+.sector-card.image-fallback img{display:none}
+.sector-card:after{z-index:1;pointer-events:none}
+.sector-card b,.sector-card .sector-copy{z-index:2}
+@media(max-width:650px){.sector-card{min-height:125px}}

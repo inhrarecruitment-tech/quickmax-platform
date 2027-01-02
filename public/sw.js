@@ -1,4 +1,4 @@
-const CACHE_NAME = "quickrecruitment-shell-v4";
+const CACHE_NAME = "quickrecruitment-shell-v5";
 const APP_SHELL = [
   "/",
   "/about.html",
